@@ -198,6 +198,25 @@ section.block { padding-block: 72px; border-top: 1px solid var(--line); }
 @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
 .note { margin-top: 20px; color: var(--muted); font-size: 15px; max-width: 75ch; }
 
+/* Novidades: as últimas versões, cada uma num cartão (site.js) */
+.releases { display: grid; gap: 16px; }
+.release { padding: 24px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); min-width: 0; border-left: 3px solid var(--configurar); }
+.release summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.release summary::-webkit-details-marker { display: none; }
+.release summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin-right: 4px; transition: transform 0.2s; }
+.release[open] summary::after { transform: rotate(-135deg); }
+.release[open] summary { margin-bottom: 12px; }
+.release h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.release .release-date { color: var(--muted); font-size: 14px; font-weight: 500; margin-left: 6px; display: inline-block; white-space: nowrap; }
+.release h4 { font-size: 16px; font-weight: 600; color: var(--accent-text); margin: 14px 0 8px; }
+.release p { color: var(--muted); font-size: 15px; margin: 0 0 8px; max-width: 80ch; }
+.release ul, .release ol { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 8px; color: var(--muted); font-size: 15px; max-width: 80ch; }
+.release li::marker { color: var(--configurar); }
+.release strong { color: var(--fg); font-weight: 600; }
+.note a, .facts a { color: var(--accent-text); }
+.cta-version { color: var(--muted); font-size: 14px; }
+.cta-version[hidden] { display: none; }
+
 /* Privacidade e requisitos */
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .panel { padding: 24px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }

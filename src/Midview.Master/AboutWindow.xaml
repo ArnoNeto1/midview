@@ -1,0 +1,40 @@
+<local:MidviewWindow x:Class="Midview.Master.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Midview.Master"
+        Title="Sobre o Midview" Height="720" Width="700"
+        WindowStartupLocation="CenterOwner" Loaded="OnLoaded" Closed="OnClosed">
+    <DockPanel Margin="24,22,24,20">
+        <StackPanel DockPanel.Dock="Top">
+            <local:DialogHeader Icon="&#xE946;" Heading="Sobre o Midview" Accent="{StaticResource ConfigurarBrush}">
+                <TextBlock TextWrapping="Wrap"
+                           Text="A versão deste computador, onde baixar a mais nova e o que cada versão trouxe." />
+            </local:DialogHeader>
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock x:Name="VersionTextBlock" Style="{StaticResource CardTitle}" />
+                    <TextBlock x:Name="LatestTextBlock" Style="{StaticResource Hint}" Margin="0,3,0,12"
+                               Text="Procurando a versão mais nova no GitHub..." />
+                    <WrapPanel>
+                        <Button Content="Abrir o site do Midview" Click="OnSiteClicked" Padding="14,6" Margin="0,0,8,0"
+                                ToolTip="Abre a página do Midview no navegador: o instalador, as funções e as novidades." />
+                        <Button Content="Baixar o instalador mais novo" Click="OnDownloadClicked" Padding="14,6" Margin="0,0,8,0"
+                                ToolTip="Baixa pelo navegador o MidviewSetup.exe da versão mais nova, para instalar depois ou levar a outro computador." />
+                        <Button x:Name="UpdateButton" Content="Atualizar professor..." Click="OnUpdateClicked" Padding="14,6"
+                                ToolTip="Abre Máquinas da sala → Atualizações, que atualiza o Midview deste computador sozinho." />
+                    </WrapPanel>
+                    <TextBlock x:Name="ProblemTextBlock" Style="{StaticResource ErrorText}" Margin="0,8,0,0" Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+            <TextBlock Text="Novidades de cada versão" Style="{StaticResource CardTitle}" Margin="0,18,0,8" />
+        </StackPanel>
+        <Border Style="{StaticResource ResultCard}" Padding="4">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="NotesPanel" Margin="10,6,10,10">
+                    <TextBlock x:Name="NotesStatusTextBlock" Style="{StaticResource Hint}"
+                               Text="Buscando as novidades no GitHub..." />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</local:MidviewWindow>

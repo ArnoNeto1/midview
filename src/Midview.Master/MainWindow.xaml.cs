@@ -1595,6 +1595,14 @@ public partial class MainWindow : MidviewWindow
 
     private void OnMachinesClicked(object sender, RoutedEventArgs e) => OpenMachinesWindow(search: false);
 
+    // "Sobre": its "Atualizar professor" opens Máquinas da sala on Atualizações.
+    private void OnAboutClicked(object sender, RoutedEventArgs e) =>
+        ShowOnce("sobre", Array.Empty<KnownMachine>(), () => new AboutWindow(() =>
+        {
+            OpenMachinesWindow(search: false);
+            _machinesWindow?.ShowPage(MachinesPage.Updates);
+        }) { Owner = this });
+
     private void OnSearchNetworkClicked(object sender, RoutedEventArgs e) => OpenMachinesWindow(search: true);
 
     // One at a time: asking again brings it to the front.

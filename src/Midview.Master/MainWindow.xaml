@@ -50,6 +50,17 @@
                 </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <!-- AboutWindow: the version, the site, the newest setup and the news of each
+                     version. Up here and not in the toolbar, which then would no longer fit
+                     one row on a 1366px screen. -->
+                <Button x:Name="AboutButton" Style="{StaticResource TitleBarButton}" Width="Auto" Click="OnAboutClicked"
+                        AutomationProperties.Name="Sobre o Midview"
+                        ToolTip="A versão deste computador, o site do Midview, o instalador mais novo e as novidades de cada versão.">
+                    <StackPanel Orientation="Horizontal" Margin="12,0">
+                        <TextBlock Text="&#xE946;" FontSize="13" VerticalAlignment="Center" />
+                        <TextBlock Text="Sobre" FontFamily="{StaticResource UiFont}" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <Button x:Name="MinimizeButton" Style="{StaticResource TitleBarButton}" Content="&#xE921;" Click="OnMinimizeClicked"
                         AutomationProperties.Name="Minimizar" />
                 <Button x:Name="MaximizeButton" Style="{StaticResource TitleBarButton}" Content="&#xE922;" Click="OnMaximizeClicked"
