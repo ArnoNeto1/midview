@@ -8,8 +8,12 @@ namespace Midview.Master;
 // machines that are online (GridFilter), whether "Visualizar todos" keeps
 // every machine in view, and whether the tiles are placed like the room
 // (TileArrangement), and which kind of device it shows (DeviceFilter).
+// KeepPlacesOnline: with the room organized, "Só online" leaves each tile at
+// its place, the machines switched off leaving their places empty, instead
+// of closing the tiles up (TileArrangement.ClosesUp; Máquinas da sala →
+// Avançado).
 public sealed record GridView(int TileWidth, bool OnlineOnly, bool FitAll = false, bool Arranged = false,
-    DeviceFilter Devices = DeviceFilter.All);
+    DeviceFilter Devices = DeviceFilter.All, bool KeepPlacesOnline = false);
 
 public static class GridViewFile
 {

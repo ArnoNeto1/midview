@@ -79,6 +79,9 @@ public partial class MainWindow : MidviewWindow
     // filtered and kept up to date as machines answer or stop answering;
     // selecting only ever reaches the tiles it shows.
     private bool _onlineOnly;
+    // With the room organized, "Só online" keeps each tile at its place
+    // instead of closing them up (GridView.KeepPlacesOnline).
+    private bool _keepPlacesOnline;
     // "Todos / Computadores / Celulares" (GridFilter), kept the same way.
     private DeviceFilter _devices;
     private readonly ListCollectionView _shownTiles;
@@ -102,6 +105,7 @@ public partial class MainWindow : MidviewWindow
         var gridView = GridViewFile.Load(GridViewFile.DefaultPath);
         LoadTileLayout(gridView);
         _onlineOnly = gridView.OnlineOnly;
+        _keepPlacesOnline = gridView.KeepPlacesOnline;
         OnlineOnlyButton.IsChecked = _onlineOnly;
         _devices = gridView.Devices;
         ShowScreensBadge();
@@ -395,7 +399,7 @@ public partial class MainWindow : MidviewWindow
         SaveGridView();
         if (_arranged)
         {
-            StatusTextBlock.Text = onlineOnly ? CompactedRoomHint : string.Empty;
+            StatusTextBlock.Text = onlineOnly ? OnlineRoomHint : string.Empty;
         }
     }
 
@@ -1619,7 +1623,8 @@ public partial class MainWindow : MidviewWindow
                 new DeviceRoomCallbacks(
                     ActOnRoomDevices,
                     devices => _ringing.AllRinging(devices, DateTime.Now),
-                    CanWipe)) { Owner = this };
+                    CanWipe),
+                new MachinesWindow.RoomPlacesSetting(() => KeepPlacesOnline, keep => KeepPlacesOnline = keep)) { Owner = this };
             window.Closed += (_, _) => _machinesWindow = null;
             _machinesWindow = window;
             OwnedWindow.ReturnToOwnerWhenClosed(window);

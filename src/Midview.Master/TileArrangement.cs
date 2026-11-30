@@ -66,6 +66,13 @@ public static class TileArrangement
         }
     }
 
+    // Whether the grid closes up (Compacted): the room organized with "Só
+    // online" on, unless the teacher chose to keep each tile at its place
+    // (GridView.KeepPlacesOnline), where the machines switched off only leave
+    // their places empty.
+    public static bool ClosesUp(bool arranged, bool onlineOnly, bool keepPlaces) =>
+        arranged && onlineOnly && !keepPlaces;
+
     // "Só online" with the room organized: the tiles shown close up, so the
     // ones switched off leave no gaps. In the order of the machines' names,
     // numbers counted as numbers (ALUNO-2 before ALUNO-10: NaturalOrder), as

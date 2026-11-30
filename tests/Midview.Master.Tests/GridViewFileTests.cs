@@ -57,6 +57,18 @@ public class GridViewFileTests : IDisposable
         Assert.Equal(view, GridViewFile.Load(GridViewPath));
     }
 
+    // "Com Só online, manter cada tela no lugar da sala" (Máquinas da sala → Avançado).
+    [Fact]
+    public void KeepingPlacesWithOnlineOnly_IsSaved_AndOffInAFileFromBefore()
+    {
+        var view = new GridView(300, OnlineOnly: true, Arranged: true, KeepPlacesOnline: true);
+        GridViewFile.Save(GridViewPath, view);
+        Assert.Equal(view, GridViewFile.Load(GridViewPath));
+
+        File.WriteAllText(GridViewPath, """{"TileWidth":300,"OnlineOnly":true,"FitAll":true,"Arranged":true}""");
+        Assert.False(GridViewFile.Load(GridViewPath).KeepPlacesOnline);
+    }
+
     // What 0.0.22 saved, before "Visualizar todos" stayed on and the room.
     [Fact]
     public void AFileWithOnlyTheSizeAndFilter_HasTheRestOff()

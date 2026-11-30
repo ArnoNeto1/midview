@@ -124,4 +124,16 @@ public class TileArrangementTests
         Assert.Equal(
             new[] { new TileCell(0, 1), new TileCell(0, 0) },
             TileArrangement.Compacted(new[] { "ALUNO-2", "ALUNO-1" }, columns: 0));
+
+    // Only the organized room with "Só online" closes up, and not when the
+    // teacher chose to keep each tile at its place (Máquinas da sala → Avançado).
+    [Theory]
+    [InlineData(true, true, false, true)]
+    [InlineData(true, true, true, false)]
+    [InlineData(true, false, false, false)]
+    [InlineData(false, true, false, false)]
+    [InlineData(false, true, true, false)]
+    public void ClosesUp_OnlyTheOrganizedRoomWithOnlineOnly_UnlessThePlacesAreKept(
+        bool arranged, bool onlineOnly, bool keepPlaces, bool closesUp) =>
+        Assert.Equal(closesUp, TileArrangement.ClosesUp(arranged, onlineOnly, keepPlaces));
 }

@@ -44,10 +44,12 @@ public partial class MachinesWindow : MidviewWindow
         X509Certificate2 masterCertificate, Func<IReadOnlyList<KnownMachine>> roster,
         Action<KnownMachine> addPaired, Func<IReadOnlyList<FoundMachine>, Task<int>> refreshAddresses, Action openAdvanced,
         Action openGiveAccess, Action openJoinClass, Action<AndroidDeviceKind> openPhoneUpdate,
-        Action<AndroidDeviceKind, bool> openPreparePhones, DeviceRoomCallbacks roomDevices)
+        Action<AndroidDeviceKind, bool> openPreparePhones, DeviceRoomCallbacks roomDevices,
+        MachinesWindow.RoomPlacesSetting? roomPlaces = null)
     {
         InitializeComponent();
         ShowPinToolbar();
+        ShowRoomPlaces(roomPlaces);
         _roster = roster;
         _roomDevices = roomDevices;
         ShowPhoneSetup(PreparePhoneSpan, PhoneProvisioning.Setup, OpenCableSteps);
@@ -98,6 +100,24 @@ public partial class MachinesWindow : MidviewWindow
     private void OnNavChecked(object sender, RoutedEventArgs e) => ShowPage((MachinesPage)Array.IndexOf(Navs, sender));
 
     private void OnAdvancedClicked(object sender, RoutedEventArgs e) => _openAdvanced();
+
+    // "Com Só online, manter cada tela no lugar da sala": the classroom
+    // grid's own setting (MainWindow.KeepPlacesOnline), changed and saved
+    // there at once. Without it (null) the card isn't shown.
+    public sealed record RoomPlacesSetting(Func<bool> Get, Action<bool> Set);
+
+    private RoomPlacesSetting? _roomPlaces;
+
+    private void ShowRoomPlaces(RoomPlacesSetting? roomPlaces)
+    {
+        _roomPlaces = null; // no saving while the box is filled in
+        RoomPlacesCard.Visibility = roomPlaces is null ? Visibility.Collapsed : Visibility.Visible;
+        KeepPlacesCheckBox.IsChecked = roomPlaces?.Get() == true;
+        _roomPlaces = roomPlaces;
+    }
+
+    private void OnKeepPlacesChanged(object sender, RoutedEventArgs e) =>
+        _roomPlaces?.Set(KeepPlacesCheckBox.IsChecked == true);
 
     // "Fixar a barra de cima ao abrir a tela do aluno": saved at once, for
     // the next student's screen window (ViewWindowSettings).

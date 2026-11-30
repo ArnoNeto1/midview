@@ -207,7 +207,8 @@ public partial class MainWindow
         _saveTimer.Stop();
         try
         {
-            GridViewFile.Save(GridViewFile.DefaultPath, new GridView(_tileWidth, _onlineOnly, _fitAll, _arranged, _devices));
+            GridViewFile.Save(GridViewFile.DefaultPath,
+                new GridView(_tileWidth, _onlineOnly, _fitAll, _arranged, _devices, _keepPlacesOnline));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -306,9 +307,34 @@ public partial class MainWindow
 
     // "Só online" with the room organized: the machines switched off leave
     // no gaps, the tiles shown closing up in the order of their names, as
-    // many to a row as the whole room is wide (TileArrangement.Compacted). The places
-    // the teacher gave them stay as they are, so they can't be dragged then.
-    private bool RoomCompacted => _arranged && _onlineOnly;
+    // many to a row as the whole room is wide (TileArrangement.Compacted) --
+    // unless the teacher chose to keep each tile at its place
+    // (KeepPlacesOnline), where the ones switched off only leave their places
+    // empty. Either way the tiles can't be dragged with "Só online" on: a
+    // tile could land on the place of one it hides.
+    private bool RoomCompacted => TileArrangement.ClosesUp(_arranged, _onlineOnly, _keepPlacesOnline);
+
+    // "Com Só online, manter cada tela no lugar da sala" (Máquinas da sala →
+    // Avançado): shown now, and the next time Midview opens.
+    public bool KeepPlacesOnline
+    {
+        get => _keepPlacesOnline;
+        set
+        {
+            if (value == _keepPlacesOnline)
+            {
+                return;
+            }
+            _keepPlacesOnline = value;
+            UpdateCompactRoom();
+            SaveGridView();
+            FitSoon();
+            if (_arranged && _onlineOnly)
+            {
+                StatusTextBlock.Text = OnlineRoomHint;
+            }
+        }
+    }
 
     private void UpdateCompactRoom()
     {
@@ -325,6 +351,12 @@ public partial class MainWindow
 
     private const string CompactedRoomHint =
         "Com \"Só online\" ligado, as telas ficam juntas, sem os espaços das desligadas. Para arrastar as telas, desligue \"Só online\".";
+
+    private const string KeptPlacesHint =
+        "Com \"Só online\" ligado, as desligadas somem e deixam o lugar vazio. Para arrastar as telas, desligue \"Só online\".";
+
+    // What the status line says about the organized room with "Só online" on.
+    private string OnlineRoomHint => RoomCompacted ? CompactedRoomHint : KeptPlacesHint;
 
     private void OnArrangeClicked(object sender, RoutedEventArgs e)
     {
@@ -346,8 +378,8 @@ public partial class MainWindow
         FitSoon();
         StatusTextBlock.Text = !_arranged
             ? string.Empty
-            : RoomCompacted
-                ? CompactedRoomHint
+            : _onlineOnly
+                ? OnlineRoomHint
                 : "Arraste as telas para ficarem como as máquinas estão na sala. Arrastar uma tela selecionada leva junto as outras selecionadas.";
     }
 
@@ -422,7 +454,7 @@ public partial class MainWindow
         {
             _doubleClickedTile = null;
         }
-        if (_arranged && !RoomCompacted && ((FrameworkElement)sender).DataContext is MachineTile tile)
+        if (_arranged && !_onlineOnly && ((FrameworkElement)sender).DataContext is MachineTile tile)
         {
             _dragStart = e.GetPosition(GridSurface);
             _dragTile = tile;
