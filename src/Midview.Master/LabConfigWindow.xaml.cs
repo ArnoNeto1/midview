@@ -23,7 +23,7 @@ public partial class LabConfigWindow : MidviewWindow
     // Every row of the window, by its function name (LabConfigPhones).
     private static readonly string[] Functions =
     {
-        "adblock", "clean", "lockdown", "edge", "guest", "taskbar", "desktop", "downloads",
+        "adblock", "clean", "lockdown", "edge", "guest", "incognito", "taskbar", "desktop", "downloads",
         LabConfigPhones.Distraction, LabConfigPhones.ClearProfiles, LabConfigPhones.ClearDownloads,
         LabConfigPhones.Reset, LabConfigPhones.ShowApplied,
     };
@@ -218,6 +218,7 @@ public partial class LabConfigWindow : MidviewWindow
         if (config.Lockdown) on.Add("blindagem");
         if (config.BlockDownloads) on.Add("travar downloads");
         if (config.ForceGuest) on.Add("modo visitante");
+        if (config.ForceIncognito) on.Add("modo anônimo");
         if (config.Adblock) on.Add("bloqueador de anúncios");
         if (config.BlockEdge) on.Add("bloquear Edge");
         if (config.LockTaskbar) on.Add("barra de tarefas travada");

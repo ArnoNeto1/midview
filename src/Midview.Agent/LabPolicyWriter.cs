@@ -116,7 +116,27 @@ public sealed class LabPolicyWriter : IDisposable
         Set(config.ForceGuest, ApplyForceGuest, RemoveForceGuest);
         Set(config.Adblock, ApplyAdblock, RemoveAdblock);
         Set(config.LockTaskbar, ApplyLockTaskbar, RemoveLockTaskbar);
+        SetIncognito(config);
     }
+
+    // Chrome's incognito windows, which two functions decide: "Modo anônimo"
+    // makes them the only ones (2), the lockdown turns them off (1); with
+    // both on, "Modo anônimo" wins and the rest of the lockdown stays. With
+    // neither, the value goes, and Chrome's own default is back.
+    private void SetIncognito(LabConfig config)
+    {
+        if (!config.ForceIncognito && !config.Lockdown)
+        {
+            DeleteValue(ChromePath, IncognitoModeAvailability);
+            return;
+        }
+        using var chrome = _base.Value.CreateSubKey(ChromePath, writable: true);
+        chrome.SetValue(IncognitoModeAvailability, config.ForceIncognito ? IncognitoForced : IncognitoDisabled, RegistryValueKind.DWord);
+    }
+
+    private const string IncognitoModeAvailability = "IncognitoModeAvailability";
+    private const int IncognitoDisabled = 1;
+    private const int IncognitoForced = 2;
 
     // Everything back to the factory default: the whole Chrome policy subtree,
     // the wallpaper lock and the taskbar lock, so it also clears what an older
@@ -160,7 +180,6 @@ public sealed class LabPolicyWriter : IDisposable
             chrome.SetValue("BrowserSignin", 0, RegistryValueKind.DWord);
             chrome.SetValue("NTPCustomBackgroundEnabled", 0, RegistryValueKind.DWord);
             chrome.SetValue("BrowserShowProfilePickerOnStartup", 0, RegistryValueKind.DWord);
-            chrome.SetValue("IncognitoModeAvailability", 1, RegistryValueKind.DWord);
             chrome.SetValue("RestoreOnStartup", 4, RegistryValueKind.DWord);
             chrome.SetValue("HomepageLocation", Homepage, RegistryValueKind.String);
             chrome.SetValue("HomepageIsNewTabPage", 0, RegistryValueKind.DWord);
@@ -199,7 +218,7 @@ public sealed class LabPolicyWriter : IDisposable
         foreach (var value in new[]
         {
             "BrowserAddPersonEnabled", "BrowserSignin", "NTPCustomBackgroundEnabled", "BrowserShowProfilePickerOnStartup",
-            "IncognitoModeAvailability", "RestoreOnStartup", "HomepageLocation", "HomepageIsNewTabPage", "ShowHomeButton",
+            "RestoreOnStartup", "HomepageLocation", "HomepageIsNewTabPage", "ShowHomeButton",
         })
         {
             DeleteValue(ChromePath, value);

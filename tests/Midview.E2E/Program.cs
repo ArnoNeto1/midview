@@ -22,7 +22,7 @@ using Midview.Protocol;
 //       applies a program block to the machine and reads it back
 //   block-status <machine.json> <teacher.pfx>
 //       prints the block the machine follows
-//   lab <machine.json> <teacher.pfx> [clean] [lockdown] [downloads] [guest] [adblock] [edge] [taskbar] [desktop]
+//   lab <machine.json> <teacher.pfx> [clean] [lockdown] [downloads] [guest] [adblock] [edge] [taskbar] [desktop] [incognito]
 //       applies the "Painel do laboratório" with just those functions on
 //       (none: everything off) and prints the Agent's answer
 //   lab-reset <machine.json> <teacher.pfx>
@@ -83,7 +83,7 @@ static int Block(string machineFile, string pfx, string mode, string[] programs)
 
 static int Lab(string machineFile, string pfx, string[] functions)
 {
-    var known = new[] { "clean", "lockdown", "downloads", "guest", "adblock", "edge", "taskbar", "desktop" };
+    var known = new[] { "clean", "lockdown", "downloads", "guest", "adblock", "edge", "taskbar", "desktop", "incognito" };
     if (functions.FirstOrDefault(name => !known.Contains(name)) is { } unknown)
     {
         Say($"unknown function {unknown}");
@@ -96,7 +96,7 @@ static int Lab(string machineFile, string pfx, string[] functions)
     var current = LabConfigClient.GetStatus(machine, teacher).Config;
     var savedAt = Math.Max(DateTimeOffset.UtcNow.ToUnixTimeSeconds(), (current?.SavedAt ?? 0) + 1);
     var config = new LabConfig(savedAt, On("clean"), On("lockdown"), On("downloads"), On("guest"), On("adblock"), On("edge"),
-        On("taskbar"), On("desktop"));
+        On("taskbar"), On("desktop"), On("incognito"));
     var (succeeded, detail) = LabConfigClient.Apply(machine, teacher, config);
     Say($"lab [{string.Join(", ", functions)}]: {(succeeded ? "ok" : "refused")} - {detail}");
     return succeeded ? 0 : 1;
@@ -120,7 +120,8 @@ static int LabStatus(string machineFile, string pfx)
         return 1;
     }
     Say($"lab on: clean={config.CleanOnExit} lockdown={config.Lockdown} downloads={config.BlockDownloads} guest={config.ForceGuest} "
-        + $"adblock={config.Adblock} edge={config.BlockEdge} taskbar={config.LockTaskbar} desktop={config.LockDesktop}");
+        + $"adblock={config.Adblock} edge={config.BlockEdge} taskbar={config.LockTaskbar} desktop={config.LockDesktop} "
+        + $"incognito={config.ForceIncognito}");
     return 0;
 }
 

@@ -62,7 +62,7 @@
                             <StackPanel>
                                 <TextBlock Text="Passo 1 — Bloqueador de anúncios" Style="{StaticResource FunctionName}" />
                                 <TextBlock Style="{StaticResource FunctionHint}"
-                                           Text="Instala o bloqueador no Chrome; aparece sozinho na próxima vez que o aluno abrir o Chrome. Funciona nas janelas normais: no Modo visitante o Chrome não roda extensões, e no anônimo ele fica desligado." />
+                                           Text="Instala o bloqueador no Chrome; aparece sozinho na próxima vez que o aluno abrir o Chrome. Funciona nas janelas normais. No Modo visitante o Chrome não roda extensões; no Modo anônimo, só funciona onde ele foi liberado para o anônimo (veja o Modo anônimo)." />
                                 <TextBlock x:Name="Note_adblock" Style="{StaticResource PhoneNote}" />
                             </StackPanel>
                         </DockPanel>
@@ -92,7 +92,7 @@
                             <StackPanel>
                                 <TextBlock Text="Passo 3 — Blindagem total" Style="{StaticResource FunctionName}" />
                                 <TextBlock Style="{StaticResource FunctionHint}"
-                                           Text="Trava as configurações, a personalização, o modo anônimo e a página inicial do Chrome, e o papel de parede do Windows." />
+                                           Text="Trava as configurações, a personalização e a página inicial do Chrome, e o papel de parede do Windows. Também desliga o anônimo, a não ser com o Modo anônimo ativado." />
                                 <TextBlock x:Name="Note_lockdown" Style="{StaticResource PhoneNote}" />
                             </StackPanel>
                         </DockPanel>
@@ -128,8 +128,22 @@
                             <StackPanel>
                                 <TextBlock Text="Modo visitante" Style="{StaticResource FunctionName}" />
                                 <TextBlock Style="{StaticResource FunctionHint}"
-                                           Text="O Chrome só abre como visitante, sem perfis, login nem histórico. Atenção: como visitante o Chrome não roda extensões, então o bloqueador de anúncios do Passo 1 não funciona. Para apagar tudo ao fechar com o bloqueador funcionando, use o Passo 2 no lugar deste." />
+                                           Text="O Chrome só abre como visitante, sem perfis, login nem histórico. Atenção: como visitante o Chrome não roda extensões, então o bloqueador de anúncios do Passo 1 não funciona. Para apagar tudo ao fechar com o bloqueador funcionando, use o Passo 2 ou o Modo anônimo no lugar deste. Ativar este desliga o Modo anônimo." />
                                 <TextBlock x:Name="Note_guest" Style="{StaticResource PhoneNote}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}">
+                        <DockPanel>
+                            <StackPanel x:Name="Buttons_incognito" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="Ativar" Tag="incognito" Click="OnActivateClicked" />
+                                <Button Content="Desativar" Tag="incognito" Click="OnDeactivateClicked" Margin="0" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Modo anônimo" Style="{StaticResource FunctionName}" />
+                                <TextBlock Style="{StaticResource FunctionHint}"
+                                           Text="O Chrome só abre em janela anônima: ao fechar, não fica histórico, login nem senha salva, e continua assim depois de atualizar o Midview. O bloqueador do Passo 1 só funciona no anônimo onde for liberado: em cada computador, Extensões → Detalhes → Permitir no modo anônimo. Ativar este desliga o Modo visitante." />
+                                <TextBlock x:Name="Note_incognito" Style="{StaticResource PhoneNote}" />
                             </StackPanel>
                         </DockPanel>
                     </Border>

@@ -177,6 +177,45 @@ public sealed class LabPolicyWriterTests : IDisposable
         Assert.Equal(1, Read(ChromePath, "BrowserGuestModeEnabled"));
     }
 
+    // "Modo anônimo": Chrome opens only incognito windows (2).
+    [Fact]
+    public void ForceIncognito_OpensChromeOnlyIncognito()
+    {
+        Writer().Apply(LabConfig.Off(1) with { ForceIncognito = true });
+
+        Assert.Equal(2, Read(ChromePath, "IncognitoModeAvailability"));
+    }
+
+    // The lockdown turns incognito off (1); "Modo anônimo" on with it wins,
+    // and the rest of the lockdown stays. That clash is what undid the
+    // teacher's hand-made "always incognito" at the students' next update.
+    [Fact]
+    public void ForceIncognito_WinsOverTheLockdown()
+    {
+        Writer().Apply(LabConfig.Off(1) with { Lockdown = true, ForceIncognito = true });
+
+        Assert.Equal(2, Read(ChromePath, "IncognitoModeAvailability"));
+        Assert.Equal(0, Read(ChromePath, "BrowserSignin"));
+    }
+
+    [Fact]
+    public void ForceIncognitoOff_WithTheLockdown_BlocksIncognitoAgain()
+    {
+        Writer().Apply(LabConfig.Off(1) with { Lockdown = true, ForceIncognito = true });
+        Writer().Apply(LabConfig.Off(2) with { Lockdown = true });
+
+        Assert.Equal(1, Read(ChromePath, "IncognitoModeAvailability"));
+    }
+
+    [Fact]
+    public void ForceIncognitoOff_AndNoLockdown_LeavesIncognitoAsChromesOwn()
+    {
+        Writer().Apply(LabConfig.Off(1) with { ForceIncognito = true });
+        Writer().Apply(LabConfig.Off(2));
+
+        Assert.Null(Read(ChromePath, "IncognitoModeAvailability"));
+    }
+
     [Fact]
     public void ForceGuest_Off_RemovesBothGuestValues()
     {

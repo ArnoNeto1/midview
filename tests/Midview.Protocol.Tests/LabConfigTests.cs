@@ -76,6 +76,46 @@ public class LabConfigTests
         Assert.False(decoded.LockTaskbar);
     }
 
+    // "Modo anônimo" no longer fits the flags byte: it goes in a second one,
+    // in format 2, which an Agent from before refuses as a request it
+    // doesn't know ("Midview antigo nesta máquina").
+    [Fact]
+    public void Incognito_GoesInTheNewFormat_AndRoundTrips()
+    {
+        var config = new LabConfig(1739000000, true, true, true, false, true, true, true, LockDesktop: true, ForceIncognito: true);
+
+        var payload = config.Encode();
+
+        Assert.Equal(11, payload.Length);
+        Assert.Equal(2, payload[0]);
+        Assert.True(LabConfig.TryDecode(payload, out var decoded));
+        Assert.Equal(config, decoded);
+        Assert.True((LabConfig.Off(1) with { ForceIncognito = true }).IsAnyOn);
+    }
+
+    // Without it, nothing changes on the wire: every Agent, old or new, takes it.
+    [Fact]
+    public void WithoutIncognito_StaysTheOldFormat()
+    {
+        var payload = new LabConfig(1739000000, true, true, true, true, true, true, true, LockDesktop: true).Encode();
+
+        Assert.Equal(10, payload.Length);
+        Assert.Equal(1, payload[0]);
+    }
+
+    [Fact]
+    public void NewFormat_WithABitItDoesntKnow_IsRefused()
+    {
+        var payload = (LabConfig.Off(1) with { ForceIncognito = true }).Encode();
+        payload[10] |= 0b10;
+
+        Assert.False(LabConfig.TryDecode(payload, out _));
+    }
+
+    [Fact]
+    public void SameLockdownsAs_SeesIncognito() =>
+        Assert.False(LabConfig.Off(1).SameLockdownsAs(LabConfig.Off(1) with { ForceIncognito = true }));
+
     [Fact]
     public void SameLockdownsAs_IgnoresSavedAt()
     {

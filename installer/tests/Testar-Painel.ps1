@@ -47,6 +47,9 @@ $uninstaller = Join-Path $env:ProgramFiles 'Midview\unins000.exe'
 $data = Join-Path $env:ProgramData 'Midview'
 $log = Join-Path $data 'agent.log'
 $all = @('clean', 'lockdown', 'downloads', 'guest', 'adblock', 'edge', 'taskbar', 'desktop')
+# Everything with "Modo anonimo" in place of "Modo visitante", as the panel
+# sends it (turning one on turns the other off).
+$allIncognito = @('clean', 'lockdown', 'downloads', 'incognito', 'adblock', 'edge', 'taskbar', 'desktop')
 $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $desktop = [Environment]::GetFolderPath('Desktop')
 $script:checks = 0
@@ -135,9 +138,15 @@ function Get-LogLength {
     return 0
 }
 
-function Check-AllOn {
+# -Incognito: "Modo anonimo" on in place of "Modo visitante".
+function Check-AllOn([switch]$Incognito) {
     Check ((Get-List "$chrome\ClearBrowsingDataOnExitList").Count -eq 5) 'Passo 2: Chrome clears 5 kinds of data on exit'
-    Check ((Get-Value $chrome 'IncognitoModeAvailability') -eq 1) 'Passo 3: incognito is off'
+    if ($Incognito) {
+        Check ((Get-Value $chrome 'IncognitoModeAvailability') -eq 2) 'Modo anonimo: Chrome opens only incognito, Passo 3 on as well'
+        Check ($null -eq (Get-Value $chrome 'BrowserGuestModeEnforced')) 'Modo anonimo: Chrome is not forced to be a guest'
+    } else {
+        Check ((Get-Value $chrome 'IncognitoModeAvailability') -eq 1) 'Passo 3: incognito is off'
+    }
     Check ((Get-Value $chrome 'BrowserSignin') -eq 0) 'Passo 3: Chrome sign-in is off'
     Check ((Get-Value $chrome 'BrowserAddPersonEnabled') -eq 0) 'Passo 3: no new Chrome profiles'
     Check ((Get-List "$chrome\URLBlocklist") -contains 'chrome://settings') 'Passo 3: chrome://settings is blocked'
@@ -150,7 +159,9 @@ function Check-AllOn {
     }
     Check ($null -ne (Get-Value $firefox 'DownloadDirectory')) 'Travar downloads: Firefox saves only to a locked folder'
     Check ($null -eq (Get-Value $chrome 'DownloadRestriction')) 'Travar downloads: the misnamed value from before 0.0.48 is not there'
-    Check ((Get-Value $chrome 'BrowserGuestModeEnforced') -eq 1 -and (Get-Value $chrome 'BrowserGuestModeEnabled') -eq 1) 'Modo visitante: Chrome opens as a guest'
+    if (-not $Incognito) {
+        Check ((Get-Value $chrome 'BrowserGuestModeEnforced') -eq 1 -and (Get-Value $chrome 'BrowserGuestModeEnabled') -eq 1) 'Modo visitante: Chrome opens as a guest'
+    }
     Check (((Get-List "$chrome\ExtensionInstallForcelist") -join ' ') -match 'cfhdojbkjhnklbpkdaibdccddilifddb') 'Passo 1: the ad blocker is force-installed'
     Check ($null -ne (Get-Value "$chrome\ExtensionSettings" 'cfhdojbkjhnklbpkdaibdccddilifddb')) 'Passo 1: its settings are there'
     Check ((Get-Value $explorer 'NoPinningToTaskbar') -eq 1) 'Travar a barra de tarefas: the machine-wide pin block'
@@ -262,6 +273,25 @@ try {
     Check ($null -eq (Get-Value $explorer 'NoPinningToTaskbar')) 'after the last one alone (desktop), the taskbar lock is off again'
     Check (((Get-DesktopDenies) -join '|') -ne ($script:denies -join '|')) 'and the Desktop is locked'
 
+    Step 'Modo anonimo: com a blindagem, depois de reiniciar o servico (como numa atualizacao) e de volta'
+    $start = Get-LogLength
+    Check ((Set-Lab $allIncognito).Code -eq 0) 'everything with Modo anonimo in place of Modo visitante: accepted'
+    Check-AllOn -Incognito
+    $status = Invoke-Tool @('lab-status', $machine, $teacher)
+    Check ($status.Output -match 'guest=False .*incognito=True') 'the machine reports Modo anonimo on and Modo visitante off'
+    Restart-Service -Name 'MidviewAgent'
+    Start-Sleep -Seconds 10
+    Check ((Get-ServiceState) -eq 'Running') 'the service is back'
+    Check-AllOn -Incognito
+    Check ((Set-Lab @('lockdown', 'adblock')).Code -eq 0) 'Modo anonimo off, Passo 1 and 3 on: accepted'
+    Check ((Get-Value $chrome 'IncognitoModeAvailability') -eq 1) 'Modo anonimo off: Passo 3 turns incognito off again'
+    Check ((Set-Lab @('incognito')).Code -eq 0) 'Modo anonimo alone: accepted'
+    Check ((Get-Value $chrome 'IncognitoModeAvailability') -eq 2) 'Modo anonimo alone: Chrome opens only incognito'
+    Check ($null -eq (Get-Value $chrome 'BrowserSignin')) 'Modo anonimo alone: nothing of Passo 3 left'
+    $warnings = Get-NewWarnings $start
+    $warnings | Out-Host
+    Check ($warnings.Count -eq 0) 'the Agent reported no failure with Modo anonimo'
+
     Step 'Desativar tudo'
     $start = Get-LogLength
     Check ((Set-Lab @()).Code -eq 0) 'the panel with nothing on is accepted'
@@ -271,16 +301,20 @@ try {
     Check ($warnings.Count -eq 0) 'the Agent reported no failure while removing'
 
     Step 'RESET geral'
+    Check ((Set-Lab $allIncognito).Code -eq 0) 'everything with Modo anonimo on'
+    Check-AllOn -Incognito
+    Check ((Invoke-Tool @('lab-reset', $machine, $teacher)).Code -eq 0) 'RESET geral is accepted'
+    Check-AllOff 'RESET geral (Modo anonimo)'
     Check ((Set-Lab $all).Code -eq 0) 'everything on again'
     Check-AllOn
     Check ((Invoke-Tool @('lab-reset', $machine, $teacher)).Code -eq 0) 'RESET geral is accepted'
     Check-AllOff 'RESET geral'
     $status = Invoke-Tool @('lab-status', $machine, $teacher)
-    Check ($status.Output -match 'clean=False lockdown=False downloads=False guest=False adblock=False edge=False taskbar=False desktop=False') 'the machine reports everything off'
+    Check ($status.Output -match 'clean=False lockdown=False downloads=False guest=False adblock=False edge=False taskbar=False desktop=False incognito=False') 'the machine reports everything off'
 
-    Step 'Desinstalar com tudo ativado'
-    Check ((Set-Lab $all).Code -eq 0) 'everything on again'
-    Check-AllOn
+    Step 'Desinstalar com tudo ativado (com o Modo anonimo)'
+    Check ((Set-Lab $allIncognito).Code -eq 0) 'everything on again, with Modo anonimo'
+    Check-AllOn -Incognito
     Copy-Item -LiteralPath $log -Destination (Join-Path $Registros 'agent-antes-de-desinstalar.log') -Force -ErrorAction SilentlyContinue
     $code = (Start-Process -FilePath $uninstaller -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', "/LOG=$Registros\desinstalar.log") -Wait -PassThru).ExitCode
     Check ($code -eq 0) 'the uninstaller finishes'

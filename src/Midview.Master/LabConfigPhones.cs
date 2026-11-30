@@ -55,6 +55,7 @@ public static class LabConfigPhones
         "lockdown" => "Só nos computadores. Os celulares já ficam sempre travados pelo Midview: o aluno não muda o DNS, a VPN nem as contas, não instala apps de fora e não restaura o celular.",
         "edge" => "Só nos computadores. Nos celulares, os outros navegadores já ficam sempre escondidos: só o Chrome abre sites.",
         "guest" => "Só nos computadores. Nos celulares, o aluno já não consegue entrar com uma conta.",
+        "incognito" => "Só nos computadores.",
         "taskbar" or "desktop" or ClearProfiles or ClearDownloads => "Só nos computadores.",
         _ => null,
     };

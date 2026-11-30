@@ -71,6 +71,13 @@ public sealed class LabConfigCommandHandler
         {
             return (false, "pedido inválido");
         }
+        // One browser mode at a time: the panel turns the other off
+        // (LabConfigChange), and a request with both still gets only
+        // "Modo anônimo", the newer one, never two conflicting policies.
+        if (config.ForceGuest && config.ForceIncognito)
+        {
+            config = config with { ForceGuest = false };
+        }
 
         lock (_gate)
         {
@@ -382,6 +389,7 @@ public sealed class LabConfigCommandHandler
         if (config.Lockdown) on.Add("blindagem");
         if (config.BlockDownloads) on.Add("travar downloads");
         if (config.ForceGuest) on.Add("modo visitante");
+        if (config.ForceIncognito) on.Add("modo anônimo");
         if (config.Adblock) on.Add("bloqueador de anúncios");
         if (config.BlockEdge) on.Add("bloquear Edge");
         if (config.LockTaskbar) on.Add("travar barra de tarefas");
@@ -407,7 +415,8 @@ public sealed class LabConfigCommandHandler
             return stored is null
                 ? null
                 : new LabConfig(stored.SavedAt, stored.CleanOnExit, stored.Lockdown, stored.BlockDownloads,
-                    stored.ForceGuest, stored.Adblock, stored.BlockEdge, stored.LockTaskbar, stored.LockDesktop);
+                    stored.ForceGuest, stored.Adblock, stored.BlockEdge, stored.LockTaskbar, stored.LockDesktop,
+                    stored.ForceIncognito);
         }
         catch (Exception ex) when (ex is JsonException or NotSupportedException or ArgumentException)
         {
@@ -442,14 +451,16 @@ public sealed class LabConfigCommandHandler
         {
             JsonSerializer.Serialize(stream, new StoredConfig(
                 config.SavedAt, config.CleanOnExit, config.Lockdown, config.BlockDownloads,
-                config.ForceGuest, config.Adblock, config.BlockEdge, config.LockTaskbar, config.LockDesktop));
+                config.ForceGuest, config.Adblock, config.BlockEdge, config.LockTaskbar, config.LockDesktop,
+                config.ForceIncognito));
             stream.Flush(flushToDisk: true);
         }
         File.Move(tempPath, path, overwrite: true);
     }
 
-    // LockDesktop is missing from what an Agent from before it saved: off.
+    // LockDesktop and ForceIncognito are missing from what an Agent from
+    // before them saved: off.
     private sealed record StoredConfig(
         long SavedAt, bool CleanOnExit, bool Lockdown, bool BlockDownloads, bool ForceGuest, bool Adblock, bool BlockEdge,
-        bool LockTaskbar, bool LockDesktop = false);
+        bool LockTaskbar, bool LockDesktop = false, bool ForceIncognito = false);
 }

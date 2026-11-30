@@ -15,7 +15,10 @@ public static class LabConfigChange
         "clean" => config with { CleanOnExit = on },
         "lockdown" => config with { Lockdown = on },
         "downloads" => config with { BlockDownloads = on },
-        "guest" => config with { ForceGuest = on },
+        // "Modo visitante" and "Modo anônimo" each make Chrome open one way
+        // only: turning one on turns the other off.
+        "guest" => config with { ForceGuest = on, ForceIncognito = !on && config.ForceIncognito },
+        "incognito" => config with { ForceIncognito = on, ForceGuest = !on && config.ForceGuest },
         "adblock" => config with { Adblock = on },
         "edge" => config with { BlockEdge = on },
         "taskbar" => config with { LockTaskbar = on },

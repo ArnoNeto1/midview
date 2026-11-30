@@ -423,6 +423,45 @@ public sealed class LabConfigCommandHandlerTests : IDisposable
         Assert.Equal(1, StudentPinningBlock());
     }
 
+    // "Modo anônimo" holds across a restart (an update restarts the Agent):
+    // what undid the teacher's hand-made setting must not undo this one.
+    [Fact]
+    public void ForceIncognito_IsSaved_AndReappliedAfterARestart()
+    {
+        var (ok, detail) = Create().Handle((LabConfig.Off(100) with { Lockdown = true, ForceIncognito = true }).Encode());
+        Assert.True(ok);
+        Assert.Contains("modo anônimo", detail);
+        using (var chrome = _root.OpenSubKey(ChromePath, writable: true))
+        {
+            chrome!.SetValue("IncognitoModeAvailability", 1, RegistryValueKind.DWord); // as the old lockdown left it
+        }
+
+        var afterRestart = Create();
+        afterRestart.ReconcileAtStartup();
+
+        Assert.True(afterRestart.Current.ForceIncognito);
+        Assert.Equal(2, Read(ChromePath, "IncognitoModeAvailability"));
+    }
+
+    // The panel never sends both (LabConfigChange turns the other one off),
+    // but a request with both must not leave Chrome with two conflicting
+    // modes: "Modo anônimo" wins, and the panel is told so.
+    [Fact]
+    public void GuestAndIncognitoTogether_IncognitoWins()
+    {
+        var handler = Create();
+
+        var (ok, detail) = handler.Handle((LabConfig.Off(100) with { ForceGuest = true, ForceIncognito = true }).Encode());
+
+        Assert.True(ok);
+        Assert.Contains("modo anônimo", detail);
+        Assert.DoesNotContain("modo visitante", detail);
+        Assert.False(handler.Current.ForceGuest);
+        Assert.True(handler.Current.ForceIncognito);
+        Assert.Null(Read(ChromePath, "BrowserGuestModeEnforced"));
+        Assert.Equal(2, Read(ChromePath, "IncognitoModeAvailability"));
+    }
+
     // The state an Agent from before the Desktop lock saved has no such field.
     [Fact]
     public void ASavedStateFromBefore_LoadsWithTheDesktopUnlocked()
