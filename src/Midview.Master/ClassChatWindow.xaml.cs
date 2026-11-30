@@ -84,15 +84,8 @@ public partial class ClassChatWindow : MidviewWindow
     private void UpdateSendButton() =>
         SendButton.IsEnabled = _chat.ConnectedCount > 0 && InputTextBox.Text.Trim().Length > 0;
 
-    private void Append(string line)
-    {
-        if (TranscriptTextBox.Text.Length > 0)
-        {
-            TranscriptTextBox.AppendText(Environment.NewLine);
-        }
-        TranscriptTextBox.AppendText(line);
-        TranscriptTextBox.ScrollToEnd();
-    }
+    // Website addresses in it are links (ChatTranscriptView).
+    private void Append(string line) => Transcript.AppendLine(line);
 
     private void OnWindowClosed(object sender, EventArgs e)
     {

@@ -14,8 +14,7 @@
             <TextBox x:Name="InputTextBox" FontSize="13" VerticalContentAlignment="Center" KeyDown="OnInputKeyDown" TextChanged="OnInputChanged" />
         </DockPanel>
         <Border Style="{StaticResource Card}" Padding="4" Margin="0,14,0,0">
-            <TextBox x:Name="TranscriptTextBox" IsReadOnly="True" TextWrapping="Wrap" FontSize="13"
-                     BorderThickness="0" BorderBrush="Transparent" Background="Transparent" VerticalScrollBarVisibility="Auto" />
+            <local:ChatTranscriptView x:Name="Transcript" FontSize="13" />
         </Border>
     </DockPanel>
 </local:MidviewWindow>

@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Windows.Forms;
+using Midview.Protocol;
 
 namespace Midview.Session;
 
@@ -11,14 +12,16 @@ public sealed class WinFormsMessageDisplay : IMessageDisplay
     private static readonly TimeSpan LockCheck = TimeSpan.FromMilliseconds(300);
 
     private readonly ScreenLockState _lockState;
+    private readonly IWebsiteOpener _websiteOpener;
 
     // Raised by CloseAll: a message asked for before then never shows, even
     // one still waiting for the lock screen to go.
     private int _closedTimes;
 
-    public WinFormsMessageDisplay(ScreenLockState? lockState = null)
+    public WinFormsMessageDisplay(ScreenLockState? lockState = null, IWebsiteOpener? websiteOpener = null)
     {
         _lockState = lockState ?? ScreenLockState.Default;
+        _websiteOpener = websiteOpener ?? new WindowsWebsiteOpener();
     }
 
     public void CloseAll()
@@ -41,7 +44,7 @@ public sealed class WinFormsMessageDisplay : IMessageDisplay
             }
             if (!Closed())
             {
-                Application.Run(new TeacherMessageForm(text, _lockState, Closed));
+                Application.Run(new TeacherMessageForm(text, _lockState, Closed, _websiteOpener));
             }
         })
         {
@@ -56,12 +59,17 @@ public sealed class WinFormsMessageDisplay : IMessageDisplay
     // and no X: the student closes it with "OK, ENTENDI" (or Enter). It
     // stays over everything and keeps the focus until then, checked every
     // second -- except under the lock screen, which covers it until it's
-    // gone. With several open, the newest does that.
+    // gone. With several open, the newest does that. Its website addresses
+    // are links: one clicked opens in the student's browser, and from then
+    // on the message stays open behind it instead of in front, for the next
+    // link (the taskbar brings it back), until "OK, ENTENDI".
     private sealed class TeacherMessageForm : Form
     {
         private const string FontName = "Segoe UI";
         private static readonly Color Background = Color.DarkRed;
         private static readonly Color HeaderInk = Color.FromArgb(255, 205, 205);
+        private static readonly Color LinkInk = Color.FromArgb(255, 226, 120);
+        private static readonly Color OpenedLinkInk = Color.FromArgb(255, 190, 160);
 
         // The messages on screen, oldest first.
         private static readonly List<TeacherMessageForm> Open = new();
@@ -69,7 +77,12 @@ public sealed class WinFormsMessageDisplay : IMessageDisplay
         private readonly string _text;
         private readonly Panel _messageArea;
         private readonly ScreenLockState _lockState;
+        private readonly IWebsiteOpener _websiteOpener;
         private readonly System.Windows.Forms.Timer _keepInFront = new() { Interval = 1000 };
+
+        // A link was clicked: the site goes in front, so the message no
+        // longer forces its way back over it.
+        private bool _behindTheSite;
 
         // Every message on screen, each closed on its own thread.
         public static void CloseAllOpen()
@@ -94,12 +107,15 @@ public sealed class WinFormsMessageDisplay : IMessageDisplay
 
         // closed: CloseAll came after this message was asked for (it may
         // have been on its way to the screen meanwhile).
-        public TeacherMessageForm(string text, ScreenLockState lockState, Func<bool> closed)
+        public TeacherMessageForm(string text, ScreenLockState lockState, Func<bool> closed, IWebsiteOpener websiteOpener)
         {
             _lockState = lockState;
-            // The text box below wants Windows line breaks; the teacher's
-            // text may come with either kind.
-            _text = text.Replace("\r\n", "\n").Replace("\n", "\r\n");
+            _websiteOpener = websiteOpener;
+            // One "\n" per line break: the links below are placed by
+            // character, and a "\r\n" would count as one there, moving every
+            // link after it a character over. The teacher's text may come
+            // with either kind.
+            _text = text.Replace("\r\n", "\n").Replace('\r', '\n');
 
             // No caption text and no control box: no title bar and no X.
             Text = string.Empty;
@@ -181,7 +197,7 @@ public sealed class WinFormsMessageDisplay : IMessageDisplay
 
         private void KeepInFront()
         {
-            if (_lockState.IsLocked)
+            if (_lockState.IsLocked || _behindTheSite)
             {
                 return;
             }
@@ -207,31 +223,69 @@ public sealed class WinFormsMessageDisplay : IMessageDisplay
                 return TextRenderer.MeasureText(_text, font, new Size(box.Width, int.MaxValue), TextFormatFlags.WordBreak);
             });
 
-            Control message = fitted is { } size
-                ? new Label
+            if (fitted is { } size)
+            {
+                var message = MessageText(size);
+                message.Dock = DockStyle.Fill;
+                message.TextAlign = ContentAlignment.MiddleCenter;
+                _messageArea.Controls.Add(message);
+                return;
+            }
+
+            // Too long even at the smallest size: it scrolls (the wheel over
+            // the text scrolls the area it's in).
+            var scrolling = MessageText(TeacherMessageLayout.MinFontSize);
+            scrolling.AutoSize = true;
+            scrolling.MaximumSize = new Size(box.Width - SystemInformation.VerticalScrollBarWidth, 0);
+            _messageArea.AutoScroll = true;
+            _messageArea.Controls.Add(scrolling);
+        }
+
+        // The message in white, its website addresses as links.
+        private LinkLabel MessageText(float points)
+        {
+            var message = new LinkLabel
+            {
+                Text = _text,
+                Font = new Font(FontName, points, FontStyle.Bold),
+                ForeColor = Color.White,
+                LinkColor = LinkInk,
+                ActiveLinkColor = Color.White,
+                VisitedLinkColor = OpenedLinkInk,
+                LinkBehavior = LinkBehavior.AlwaysUnderline,
+                UseMnemonic = false, // so "&" shows as typed
+                TabStop = false, // Enter stays "OK, ENTENDI"
+            };
+            // A LinkLabel starts with all its text as one link.
+            message.Links.Clear();
+            foreach (var link in MessageLinks.Find(_text))
+            {
+                message.Links.Add(link.Start, link.Length, link.Address);
+            }
+            message.LinkClicked += (_, e) =>
+            {
+                if (e.Link?.LinkData is not Uri address)
                 {
-                    Text = _text,
-                    Font = new Font(FontName, size, FontStyle.Bold),
-                    ForeColor = Color.White,
-                    Dock = DockStyle.Fill,
-                    TextAlign = ContentAlignment.MiddleCenter,
-                    UseMnemonic = false, // so "&" shows as typed
+                    return;
                 }
-                // Too long even at the smallest size: it scrolls.
-                : new TextBox
+                e.Link.Visited = true;
+                _behindTheSite = true;
+                TopMost = false;
+                // Windows can take a while to start the browser; the message
+                // keeps answering meanwhile. No browser to open it with:
+                // nothing to do but leave the message as it is.
+                Task.Run(() =>
                 {
-                    Text = _text,
-                    ReadOnly = true,
-                    Multiline = true,
-                    ScrollBars = ScrollBars.Vertical,
-                    BorderStyle = BorderStyle.None,
-                    BackColor = Background,
-                    ForeColor = Color.White,
-                    Font = new Font(FontName, TeacherMessageLayout.MinFontSize, FontStyle.Bold),
-                    Dock = DockStyle.Fill,
-                    TabStop = false,
-                };
-            _messageArea.Controls.Add(message);
+                    try
+                    {
+                        _websiteOpener.Open(address);
+                    }
+                    catch (Exception)
+                    {
+                    }
+                });
+            };
+            return message;
         }
     }
 }

@@ -56,15 +56,8 @@ class AndroidPackages(
         app.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
     }
 
-    // A new tab each time: several sites open side by side, as on a PC.
     override fun openSite(address: String) {
-        app.startActivity(
-            Intent(Intent.ACTION_VIEW, Uri.parse(address))
-                .setPackage(TeacherLaunch.CHROME)
-                .addCategory(Intent.CATEGORY_BROWSABLE)
-                .putExtra(Browser.EXTRA_CREATE_NEW_TAB, true)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        )
+        app.startActivity(siteIntent(address))
     }
 
     override fun read(apk: File): ApkFacts? = apks.read(apk)
@@ -147,11 +140,21 @@ class AndroidPackages(
         return UninstallStatus.failure(status, message)
     }
 
-    private companion object {
-        const val SESSION_FILE = "app.apk"
-        const val BUFFER = 64 * 1024
-        const val INSTALL_WAIT_MINUTES = 5L
-        const val UNINSTALL_WAIT_MINUTES = 2L
+    companion object {
+        // A site in Chrome, the phone's one browser, in a new tab each time:
+        // several sites open side by side, as on a PC. "Abrir site" and a
+        // link in the teacher's message (TeacherMessageActivity).
+        fun siteIntent(address: String): Intent =
+            Intent(Intent.ACTION_VIEW, Uri.parse(address))
+                .setPackage(TeacherLaunch.CHROME)
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+                .putExtra(Browser.EXTRA_CREATE_NEW_TAB, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+        private const val SESSION_FILE = "app.apk"
+        private const val BUFFER = 64 * 1024
+        private const val INSTALL_WAIT_MINUTES = 5L
+        private const val UNINSTALL_WAIT_MINUTES = 2L
     }
 }
 

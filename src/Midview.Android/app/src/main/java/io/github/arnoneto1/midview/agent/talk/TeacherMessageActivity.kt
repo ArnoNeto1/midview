@@ -7,7 +7,9 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.text.method.ScrollingMovementMethod
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.method.LinkMovementMethod
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.ViewGroup
@@ -23,10 +25,19 @@ import android.widget.TextView
 // too, turning the screen on, but never over the teacher's padlock
 // (TeacherMessages waits for it to go). With several open, OK brings the one
 // before back. If the student leaves it with home, its notification brings it
-// back. A task of its own, out of the recents.
+// back. A task of its own, out of the recents. Its website addresses are
+// links (MessageLinks): one tapped opens in Chrome, over the message, which
+// stays open behind it for the next link (the notification brings it back),
+// until "OK, ENTENDI".
 class TeacherMessageActivity : Activity() {
     private lateinit var header: TextView
     private lateinit var message: TextView
+
+    // The links tapped in the message on the screen, shown in another color.
+    private val opened = HashSet<String>()
+
+    // The message on the screen, so a new one starts with no link tapped.
+    private var shown: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,8 +82,23 @@ class TeacherMessageActivity : Activity() {
             return
         }
         header.text = TeacherMessages.header(messages.count)
-        message.text = text
-        message.scrollTo(0, 0)
+        if (text != shown) {
+            shown = text
+            opened.clear()
+            message.text = withLinks(text)
+            message.scrollTo(0, 0)
+        }
+    }
+
+    // The message in white, its website addresses as links.
+    private fun withLinks(text: String): CharSequence {
+        val links = MessageLinks.find(text)
+        if (links.isEmpty()) return text
+        val styled = SpannableString(text)
+        for (link in links) {
+            styled.setSpan(SiteLinkSpan(link.address, opened, LINK_INK, OPENED_LINK_INK), link.start, link.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return styled
     }
 
     private fun onOk() {
@@ -100,7 +126,9 @@ class TeacherMessageActivity : Activity() {
             // From 34 sp down to 16: a short "ATENÇÃO TURMA!" is big, a
             // paragraph still fits, and anything longer scrolls.
             setAutoSizeTextTypeUniformWithConfiguration(16, 34, 1, TypedValue.COMPLEX_UNIT_SP)
-            movementMethod = ScrollingMovementMethod()
+            // Scrolls as ScrollingMovementMethod did, and taps the links.
+            movementMethod = LinkMovementMethod.getInstance()
+            highlightColor = Color.TRANSPARENT
             isVerticalScrollBarEnabled = true
         }
         val ok = Button(this).apply {
@@ -136,6 +164,10 @@ class TeacherMessageActivity : Activity() {
         // The PC's colors: Color.DarkRed, and the header's light pink.
         private val BACKGROUND = Color.rgb(139, 0, 0)
         private val HEADER_INK = Color.rgb(255, 205, 205)
+
+        // The PC's links: yellow, and a pinker one once opened.
+        private val LINK_INK = Color.rgb(255, 226, 120)
+        private val OPENED_LINK_INK = Color.rgb(255, 190, 160)
 
         // The screen, shown or left behind, if any (main thread only).
         private var current: TeacherMessageActivity? = null

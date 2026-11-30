@@ -13,6 +13,7 @@ import android.text.InputFilter
 import android.text.InputType
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.method.LinkMovementMethod
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.util.TypedValue
@@ -32,8 +33,9 @@ import io.github.arnoneto1.midview.agent.protocol.TextMessage
 // and "Enviar" (or the keyboard's send). Back or home only leave it: the
 // conversation goes on, its notification brings the screen back, and so does
 // the teacher's next line. When the teacher ends the conversation the screen
-// says so, stops taking text, and closes a few seconds later. One screen for
-// every conversation: the intent says which one it shows.
+// says so, stops taking text, and closes 30 seconds later, as on the PC. One
+// screen for every conversation: the intent says which one it shows. Website
+// addresses in it are links (MessageLinks): one tapped opens in Chrome.
 class ChatActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var transcript: TextView
@@ -42,6 +44,7 @@ class ChatActivity : Activity() {
     private lateinit var send: Button
     private var conversationId = 0
     private val closeLater = Runnable { finishAndRemoveTask() }
+    private val opened = HashSet<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,6 +60,7 @@ class ChatActivity : Activity() {
         if (id != 0 && id != conversationId) {
             conversationId = id
             input.text.clear()
+            opened.clear()
         }
     }
 
@@ -96,9 +100,10 @@ class ChatActivity : Activity() {
         scroller.post { scroller.fullScroll(ScrollView.FOCUS_DOWN) }
     }
 
-    // The teacher ended it: the last lines, the note, then the screen goes.
+    // The teacher ended it: the last lines, the note, when the screen goes,
+    // and then it goes.
     private fun showEnded(lines: List<ChatLine>) {
-        transcript.text = shown(lines)
+        transcript.text = shown(lines + ChatLine(ChatLine.Who.NOTE, CLOSING))
         input.isEnabled = false
         send.isEnabled = false
         scroller.post { scroller.fullScroll(ScrollView.FOCUS_DOWN) }
@@ -122,6 +127,11 @@ class ChatActivity : Activity() {
                 ChatLine.Who.STUDENT -> text.setSpan(ForegroundColorSpan(STUDENT_INK), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 ChatLine.Who.NOTE -> text.setSpan(ForegroundColorSpan(NOTE_INK), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
+            // Set after the line's color, so a link keeps its own.
+            for (link in MessageLinks.find(line.shown)) {
+                text.setSpan(SiteLinkSpan(link.address, opened, LINK_INK, OPENED_LINK_INK),
+                    start + link.start, start + link.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
         }
         return text
     }
@@ -140,6 +150,9 @@ class ChatActivity : Activity() {
             setTextColor(INK)
             setLineSpacing(0f, 1.15f)
             setTextIsSelectable(true)
+            // After the line above, which puts its own: links tap open, and
+            // the text can still be selected.
+            movementMethod = LinkMovementMethod.getInstance()
             setPadding(pad, dp(8f), pad, dp(8f))
         }
         scroller = ScrollView(this).apply {
@@ -202,8 +215,10 @@ class ChatActivity : Activity() {
         private const val EXTRA_CONVERSATION = "conversation"
         const val HINT = "Escreva sua resposta"
 
-        // How long "O professor encerrou a conversa" stays before the screen closes.
-        const val ENDED_LINGER_MILLIS = 4_000L
+        // How long "O professor encerrou a conversa" stays before the screen
+        // closes, as on the PC (WinFormsChatWindows.EndedLinger).
+        const val ENDED_LINGER_MILLIS = 30_000L
+        const val CLOSING = "Esta tela fecha sozinha em 30 segundos."
 
         // The dark look of the teacher's Painel.
         private const val BACKGROUND = 0xFF121A26.toInt()
@@ -212,6 +227,10 @@ class ChatActivity : Activity() {
         private const val STUDENT_INK = 0xFF9FD3FF.toInt()
         private const val NOTE_INK = 0xFF9AA5B4.toInt()
         private const val ACCENT = 0xFF2F6FED.toInt()
+
+        // Links: the Painel's light teal, and a lilac once opened.
+        private const val LINK_INK = 0xFF7FF0DF.toInt()
+        private const val OPENED_LINK_INK = 0xFFC7A8FF.toInt()
 
         // The screen, shown or left behind, if any (main thread only).
         private var current: ChatActivity? = null
