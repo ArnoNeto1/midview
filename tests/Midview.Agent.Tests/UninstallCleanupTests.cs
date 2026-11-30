@@ -33,7 +33,7 @@ public class UninstallCleanupTests : IDisposable
             new[]
             {
                 "name=MidviewAgentInbound", "name=MidviewSessionInbound", "name=MidviewAgentDiscovery",
-                "name=MidviewDeskInbound", "name=MidviewSessionProgram",
+                "name=MidviewDeskInbound", "name=MidviewSessionProgram", "name=MidviewDeskProgram",
             },
             _netshCalls.Select(call => call[^1]));
         Assert.All(_netshCalls, call => Assert.Equal(new[] { "advfirewall", "firewall", "delete", "rule" }, call[..4]));

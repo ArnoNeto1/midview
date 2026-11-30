@@ -45,4 +45,33 @@ public class AgentServerWorkerTests
             commands[2]);
         Assert.Contains("MidviewSessionProgram", AgentServerWorker.InboundRuleNames);
     }
+
+    // The Desk helper is what "Controlar" talks to so it can follow the UAC
+    // prompt. Listening, it raised the same "allow access?" prompt; cancelled,
+    // its block beat the helper's port rule, and every teacher fell back to
+    // "Controle em modo compatível" with no "Preencher a senha" button. Its
+    // own exe gets the same treatment as Session's ("Midview.Desk").
+    [Fact]
+    public void DeskProgramRule_ClearsTheExesBlockRules_ThenAllowsTheExe()
+    {
+        const string exe = @"C:\Program Files\Midview.update\abc123\Midview.Desk.exe";
+
+        var commands = AgentServerWorker.DeskProgramRuleCommands(exe);
+
+        Assert.Equal(3, commands.Count);
+        Assert.Equal(
+            new[] { "advfirewall", "firewall", "delete", "rule", "name=Midview.Desk", "dir=in" },
+            commands[0]);
+        Assert.Equal(
+            new[] { "advfirewall", "firewall", "delete", "rule", "name=all", "dir=in", $"program={exe}" },
+            commands[1]);
+        Assert.Equal(
+            new[]
+            {
+                "advfirewall", "firewall", "add", "rule", "name=MidviewDeskProgram", "dir=in", "action=allow",
+                $"program={exe}", "enable=yes", "profile=any",
+            },
+            commands[2]);
+        Assert.Contains("MidviewDeskProgram", AgentServerWorker.InboundRuleNames);
+    }
 }

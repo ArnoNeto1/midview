@@ -20,16 +20,18 @@ public sealed class AgentServerWorker : BackgroundService
     private const string DiscoveryInboundRuleName = "MidviewAgentDiscovery";
     private const string DeskInboundRuleName = "MidviewDeskInbound";
     private const string SessionProgramRuleName = "MidviewSessionProgram";
+    private const string DeskProgramRuleName = "MidviewDeskProgram";
 
     // What Windows names the rules it makes for Session when its "allow
     // access?" prompt is answered (the exe's description).
     private const string WindowsSessionRuleName = "Midview.Session";
+    private const string WindowsDeskRuleName = "Midview.Desk";
 
     // The inbound openings added on every start; the uninstaller removes them.
     public static readonly IReadOnlyList<string> InboundRuleNames = new[]
     {
         AgentInboundRuleName, SessionInboundRuleName, DiscoveryInboundRuleName, DeskInboundRuleName,
-        SessionProgramRuleName,
+        SessionProgramRuleName, DeskProgramRuleName,
     };
 
     // The teachers this machine trusts; pairing adds to it (see PairingService).
@@ -243,14 +245,36 @@ public sealed class AgentServerWorker : BackgroundService
         }
     }
 
-    internal static IReadOnlyList<string[]> SessionProgramRuleCommands(string sessionExecutablePath) => new[]
+    internal static IReadOnlyList<string[]> SessionProgramRuleCommands(string sessionExecutablePath) =>
+        ProgramRuleCommands(sessionExecutablePath, WindowsSessionRuleName, SessionProgramRuleName);
+
+    // The same for the Desk helper, which "Controlar" talks to so it can
+    // follow the UAC prompt: listening, it raised the same prompt, and a
+    // cancel's block beat DeskInboundRuleName's port rule. Every teacher then
+    // fell back to "Controle em modo compatível", without "Preencher a senha
+    // de administrador". Run at every Agent start, before the helper is
+    // launched (Program.cs).
+    public static void AllowDeskThroughFirewall(string deskExecutablePath)
     {
-        new[] { "advfirewall", "firewall", "delete", "rule", $"name={WindowsSessionRuleName}", "dir=in" },
-        new[] { "advfirewall", "firewall", "delete", "rule", "name=all", "dir=in", $"program={sessionExecutablePath}" },
+        foreach (var command in DeskProgramRuleCommands(deskExecutablePath))
+        {
+            RunNetsh(command);
+        }
+    }
+
+    internal static IReadOnlyList<string[]> DeskProgramRuleCommands(string deskExecutablePath) =>
+        ProgramRuleCommands(deskExecutablePath, WindowsDeskRuleName, DeskProgramRuleName);
+
+    // Windows' own rules for the exe (named after its description, whatever
+    // the folder) go, then any rule for this exe, then this exe is allowed.
+    private static IReadOnlyList<string[]> ProgramRuleCommands(string executablePath, string windowsRuleName, string ruleName) => new[]
+    {
+        new[] { "advfirewall", "firewall", "delete", "rule", $"name={windowsRuleName}", "dir=in" },
+        new[] { "advfirewall", "firewall", "delete", "rule", "name=all", "dir=in", $"program={executablePath}" },
         new[]
         {
-            "advfirewall", "firewall", "add", "rule", $"name={SessionProgramRuleName}", "dir=in", "action=allow",
-            $"program={sessionExecutablePath}", "enable=yes", "profile=any",
+            "advfirewall", "firewall", "add", "rule", $"name={ruleName}", "dir=in", "action=allow",
+            $"program={executablePath}", "enable=yes", "profile=any",
         },
     };
 

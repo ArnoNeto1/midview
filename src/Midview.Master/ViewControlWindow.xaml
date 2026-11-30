@@ -68,7 +68,7 @@
                     <Border.Background>
                         <SolidColorBrush Color="#FFC53D" Opacity="0.16" />
                     </Border.Background>
-                    <TextBlock Foreground="{StaticResource WarningBrush}" Margin="12,5"
+                    <TextBlock x:Name="CompatibilityText" Foreground="{StaticResource WarningBrush}" Margin="12,5" TextWrapping="Wrap"
                                Text="Controle em modo compatível: não responde à tela do UAC." />
                 </Border>
             </StackPanel>

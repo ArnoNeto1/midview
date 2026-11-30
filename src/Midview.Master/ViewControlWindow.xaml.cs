@@ -25,6 +25,8 @@ public partial class ViewControlWindow : MidviewWindow
     private bool _closing;
     private bool _controlling;
     private readonly ControlEndpoint _endpoint;
+    private readonly Exception? _helperProblem;
+    private readonly Action? _controlThroughHelper;
     private readonly KnownMachine? _machine;
     private readonly X509Certificate2? _masterCertificate;
     private ControlLockKeeper? _lockKeeper;
@@ -42,15 +44,22 @@ public partial class ViewControlWindow : MidviewWindow
     // student's input can't be locked by it, so while controlling this window
     // keeps a ControlLockKeeper on the Session -- which needs the machine and
     // the certificate; a Session connection locks the input itself.
+    // helperProblem: why "Controlar" couldn't go through the helper, said in
+    // the yellow band (HelperFallback). controlThroughHelper: reopens this
+    // machine controlling, for "Controlar" pressed while only watching on the
+    // Session, which can't reach the UAC prompt.
     public ViewControlWindow(
         ConnectionClient client, string machineName, bool control,
         ControlEndpoint endpoint = ControlEndpoint.Session,
-        KnownMachine? machine = null, X509Certificate2? masterCertificate = null)
+        KnownMachine? machine = null, X509Certificate2? masterCertificate = null,
+        Exception? helperProblem = null, Action? controlThroughHelper = null)
     {
         InitializeComponent();
         _client = client;
         _machineName = machineName;
         _endpoint = endpoint;
+        _helperProblem = helperProblem;
+        _controlThroughHelper = controlThroughHelper;
         _machine = machine;
         _masterCertificate = masterCertificate;
         _isPhone = machine?.IsPhone == true;
@@ -540,6 +549,17 @@ public partial class ViewControlWindow : MidviewWindow
 
     private void OnControlClicked(object sender, RoutedEventArgs e)
     {
+        // Watching a PC through the Session: control goes through the helper
+        // instead, reopening the window, so the UAC prompt can be reached.
+        // Not when this window already came from the helper failing: control
+        // then stays on the Session here, instead of reopening (and waiting on
+        // the helper again) at every click.
+        if (!_controlling && _endpoint == ControlEndpoint.Session && !_isPhone && _helperProblem is null
+            && _controlThroughHelper is not null && !string.IsNullOrEmpty(_machine?.AgentThumbprint))
+        {
+            _controlThroughHelper();
+            return;
+        }
         RunOrCloseOnFailure(() =>
         {
             if (_controlling)
@@ -574,6 +594,7 @@ public partial class ViewControlWindow : MidviewWindow
         CompatibilityNote.Visibility = _controlling && _endpoint == ControlEndpoint.Session && !_isPhone
             ? Visibility.Visible
             : Visibility.Collapsed;
+        CompatibilityText.Text = HelperFallback.Note(_helperProblem);
 
         // Android's three buttons: a phone's only, working while controlling.
         PhoneButtons.Visibility = _isPhone ? Visibility.Visible : Visibility.Collapsed;

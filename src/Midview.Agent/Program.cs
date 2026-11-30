@@ -30,7 +30,7 @@ var deskExecutablePath = Path.Combine(AppContext.BaseDirectory, "Midview.Desk.ex
 // Before the host starts, so the directory's permissions, Session's
 // certificate and its firewall rule are in place before SessionSupervisor
 // launches the first Session.
-PrepareDataDirectory(sessionExecutablePath);
+PrepareDataDirectory(sessionExecutablePath, deskExecutablePath);
 
 var host = Host.CreateDefaultBuilder(args)
     .UseWindowsService(options => options.ServiceName = "MidviewAgent")
@@ -138,7 +138,7 @@ return 0;
 
 // Each step isolated from the others: none of them may keep the Agent from
 // starting (and so from listening for the teacher's commands).
-static void PrepareDataDirectory(string sessionExecutablePath)
+static void PrepareDataDirectory(string sessionExecutablePath, string deskExecutablePath)
 {
     TryStep("secure the data directory", () => AgentDataDirectory.EnsureSecure());
 
@@ -164,6 +164,8 @@ static void PrepareDataDirectory(string sessionExecutablePath)
     // Before the first Session listens, so Windows never asks the student to
     // allow it and a block an earlier cancel left is gone.
     TryStep("let Session through the firewall", () => AgentServerWorker.AllowSessionThroughFirewall(sessionExecutablePath));
+    // The same for the Desk helper, which "Controlar" needs to reach the UAC prompt.
+    TryStep("let the Desk helper through the firewall", () => AgentServerWorker.AllowDeskThroughFirewall(deskExecutablePath));
 }
 
 static int RefuseUnknownArguments(string[] args)

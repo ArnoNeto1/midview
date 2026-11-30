@@ -752,10 +752,20 @@ public partial class MainWindow : MidviewWindow
         StatusTextBlock.Text = $"Conectando a {machine.Name}...";
         try
         {
-            var (client, endpoint) = await Task.Run(() => ConnectForScreen(machine, control));
+            var (client, endpoint, helperProblem) = await Task.Run(() => ConnectForScreen(machine, control));
 
             StatusTextBlock.Text = string.Empty;
-            var window = new ViewControlWindow(client, machine.Name, control, endpoint, machine, _masterCertificate);
+            ViewControlWindow? window = null;
+            // "Controlar" pressed in a window that was only watching: it
+            // reopens controlling, as the menu's "Controlar" does, so it goes
+            // through the helper and reaches the UAC prompt.
+            void ControlThroughHelper()
+            {
+                window?.Close();
+                OpenScreen(tile, control: true);
+            }
+            window = new ViewControlWindow(
+                client, machine.Name, control, endpoint, machine, _masterCertificate, helperProblem, ControlThroughHelper);
             _openWindows.Add(key, window);
             window.Closed += (_, _) => _openWindows.Remove(key, window);
             window.Show();
@@ -778,8 +788,12 @@ public partial class MainWindow : MidviewWindow
     // refused, timed out, a handshake that doesn't trust it -- connects the
     // Session as it always has, so the helper never stands between the
     // teacher and a working connection. Runs off the window's thread.
-    private (ConnectionClient Client, ControlEndpoint Endpoint) ConnectForScreen(KnownMachine machine, bool control)
+    // HelperProblem: why the helper couldn't be reached, for the window to
+    // say (HelperFallback); null when it was or wasn't tried.
+    private (ConnectionClient Client, ControlEndpoint Endpoint, Exception? HelperProblem) ConnectForScreen(
+        KnownMachine machine, bool control)
     {
+        Exception? helperProblem = null;
         if (control && !machine.IsPhone && !string.IsNullOrEmpty(machine.AgentThumbprint))
         {
             try
@@ -787,17 +801,18 @@ public partial class MainWindow : MidviewWindow
                 var (_, helperPort, helperThumbprint) = ControlChoice.Choose(machine, helperReachable: true);
                 var helper = ConnectionClient.Connect(
                     machine.HostAddress, helperPort, helperThumbprint, _masterCertificate, HelperConnectTimeout);
-                return (helper, ControlEndpoint.Helper);
+                return (helper, ControlEndpoint.Helper, null);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // Falls through to the Session.
+                helperProblem = ex;
             }
         }
 
         var (endpoint, port, thumbprint) = ControlChoice.Choose(machine, helperReachable: false);
         var session = ConnectionClient.Connect(machine.HostAddress, port, thumbprint, _masterCertificate);
-        return (session, endpoint);
+        return (session, endpoint, helperProblem);
     }
 
     // The window for this action and these machines: the one already open,
