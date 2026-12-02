@@ -406,6 +406,7 @@ class AgentService : Service() {
             trusted,
             render = picture::render,
             teacherConnected = consent::teacherConnected,
+            teacherLooking = consent::teacherLooking,
             stream = {
                 // "Controlar" through the accessibility service; under the teacher's lock, never out of it.
                 ScreenStreamHandler(

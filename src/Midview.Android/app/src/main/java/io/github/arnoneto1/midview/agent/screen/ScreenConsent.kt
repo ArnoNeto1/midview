@@ -18,12 +18,18 @@ enum class ConsentState { NotAsked, Waiting, Denied, Capturing }
 // service on (source, CaptureSource.Accessibility) the screen is seen
 // without asking: the state is Capturing and nothing is ever put on the
 // screen; while it is starting nothing is asked either. When it goes off,
-// the request comes back as before (sourceChanged). No Android classes (JVM
-// tests); safe from any thread.
+// the request comes back as before (sourceChanged). Where Android answers
+// the request itself, unseen by the student (asksQuietly: PROJECT_MEDIA
+// allowed by the cable, below Android 14), each thumbnail the teacher's grid
+// asks for (teacherLooking) makes a request left unanswered or a capture
+// that stopped start again: the school's M10 had its first request go
+// unanswered with the screen off and waited for "Pedir de novo" all lesson.
+// No Android classes (JVM tests); safe from any thread.
 class ScreenConsent(
     private val clock: () -> Long,
     private val askAgainWhenStopped: Boolean = false,
     private val source: () -> CaptureSource = { CaptureSource.MediaProjection },
+    private val asksQuietly: () -> Boolean = { false },
     private val show: () -> Unit,
 ) {
     private val lock = Any()
@@ -51,6 +57,17 @@ class ScreenConsent(
     fun teacherConnected() = synchronized(lock) {
         teacherSeen = true
         if (current == ConsentState.NotAsked && request()) show()
+    }
+
+    // The teacher's grid asked for a thumbnail. Only where the request is
+    // never seen: one not answered or a capture that stopped starts again
+    // (request keeps one still on the screen from being made again for a
+    // minute); a no stays a no.
+    fun teacherLooking() = synchronized(lock) {
+        if (current != ConsentState.NotAsked && current != ConsentState.Waiting) return@synchronized
+        if (!asksQuietly()) return@synchronized
+        teacherSeen = true
+        if (request()) show()
     }
 
     // The teacher asks (again), whatever the student said before.

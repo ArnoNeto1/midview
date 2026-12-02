@@ -20,6 +20,7 @@ class ThumbnailHandlerTest {
     private val asked = mutableListOf<Pair<Int, Int>>()
     private var teachers = 0
     private var wakes = 0
+    private var looks = 0
     private val streamed = mutableListOf<Channel>()
     private val locks = mutableListOf<Channel>()
     private val handler by lazy {
@@ -30,6 +31,7 @@ class ThumbnailHandlerTest {
             stream = { streamed += it },
             lockScreen = { locks += it },
             wakeScreen = { wakes++ },
+            teacherLooking = { looks++ },
         )
     }
 
@@ -132,6 +134,18 @@ class ThumbnailHandlerTest {
         handler.handle(FakeChannel(teacher, Message(MessageType.LOCK_SCREEN, ByteArray(0))))
 
         assertEquals(0, wakes)
+    }
+
+    // Each thumbnail tells the phone a teacher is looking (a request left
+    // unanswered can be made again); the big window and the lock do not.
+    @Test fun eachThumbnailIsATeacherLooking() {
+        trusted.add(teacher)
+
+        handler.handle(FakeChannel(teacher, request(), request(), request()))
+        handler.handle(FakeChannel(teacher, Message(MessageType.SCREEN_STREAM, ByteArray(0))))
+        handler.handle(FakeChannel(teacher, Message(MessageType.LOCK_SCREEN, ByteArray(0))))
+
+        assertEquals(3, looks)
     }
 
     @Test fun anUntrustedTeacherCannotWakeTheScreen() {

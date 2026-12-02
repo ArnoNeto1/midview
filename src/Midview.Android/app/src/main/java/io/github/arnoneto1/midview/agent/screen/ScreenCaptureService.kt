@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.AppOpsManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -20,6 +21,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
+import android.os.Process
 import android.os.SystemClock
 import android.util.DisplayMetrics
 import android.util.Log
@@ -269,6 +271,7 @@ class ScreenCaptureService : Service() {
             clock = { SystemClock.elapsedRealtime() },
             askAgainWhenStopped = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE,
             source = { source() },
+            asksQuietly = { asksQuietly() },
         ) {
             context?.let { ConsentActivity.show(it) }
         }
@@ -287,6 +290,23 @@ class ScreenCaptureService : Service() {
             val enabled = !connected && context?.let { AccessibilityCapture.enabledInSettings(it) } == true
             return sourceWatch.current(enabled, connected)
         }
+
+        // Whether Android answers the request itself, unseen: the cable
+        // allowed PROJECT_MEDIA (PhoneCable), which Android 14 and newer no
+        // longer heed (they ask for each capture).
+        private fun asksQuietly(): Boolean {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return false
+            val app = context ?: return false
+            return try {
+                app.getSystemService(AppOpsManager::class.java)
+                    .unsafeCheckOpNoThrow(PROJECT_MEDIA_OP, Process.myUid(), app.packageName) == AppOpsManager.MODE_ALLOWED
+            } catch (e: RuntimeException) {
+                false
+            }
+        }
+
+        // AppOpsManager.OPSTR_PROJECT_MEDIA, hidden from apps.
+        private const val PROJECT_MEDIA_OP = "android:project_media"
 
         // Called by the agent as it starts: consent needs a context to show its request.
         fun init(context: Context) {

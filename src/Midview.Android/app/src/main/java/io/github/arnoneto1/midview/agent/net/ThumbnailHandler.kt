@@ -35,6 +35,8 @@ class ThumbnailHandler(
     private val lockScreen: (Channel) -> Unit = {},
     private val classFolder: ((Channel, Message) -> Unit)? = null,
     private val wakeScreen: () -> Unit = {},
+    // Each thumbnail asked: a teacher is looking (ScreenConsent.teacherLooking).
+    private val teacherLooking: () -> Unit = {},
 ) {
     fun handle(channel: Channel) {
         if (!trusted.isTrusted(channel.remoteThumbprint)) {
@@ -75,6 +77,7 @@ class ThumbnailHandler(
                 return
             }
             val (width, height) = ThumbnailRequest.decode(message.payload)
+            teacherLooking()
             channel.send(Message(MessageType.THUMBNAIL_FRAME, render(width, height)))
             message = try {
                 channel.receive(MAX_REQUEST_LENGTH)

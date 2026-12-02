@@ -314,4 +314,76 @@ class ScreenConsentTest {
         consent.teacherConnected()
         assertEquals(1, shown)
     }
+
+    private fun quietConsent(quiet: () -> Boolean = { true }) =
+        ScreenConsent(clock = { now }, asksQuietly = quiet) { shown++ }
+
+    // The school's M10 (Android 10, PROJECT_MEDIA allowed by the cable): a
+    // request that went off the screen unanswered (the screen was off when
+    // the teacher connected) is put up again by the grid's next thumbnail,
+    // since the student never sees it.
+    @Test fun aQuietRequestLeftUnansweredIsMadeAgainWhileTheTeacherLooks() {
+        val consent = quietConsent()
+        consent.teacherConnected()
+        assertEquals(1, shown)
+        consent.dismissed()
+
+        consent.teacherLooking()
+        assertEquals(2, shown)
+        consent.granted()
+        consent.teacherLooking()
+        assertEquals(2, shown)
+    }
+
+    // A request that never came back (no answer, no dismiss) is made again
+    // a minute later, not at every thumbnail.
+    @Test fun aQuietRequestWithNoAnswerIsMadeAgainAfterAMinute() {
+        val consent = quietConsent()
+        consent.teacherConnected()
+        consent.teacherLooking()
+        now += ScreenConsent.ASK_AGAIN_AFTER_MILLIS - 1
+        consent.teacherLooking()
+        assertEquals(1, shown)
+
+        now += 1
+        consent.teacherLooking()
+        assertEquals(2, shown)
+    }
+
+    // The capture stopped (Android 10 never asks again by itself): the next
+    // thumbnail starts it again.
+    @Test fun aQuietCaptureThatStoppedIsStartedAgainWhileTheTeacherLooks() {
+        val consent = quietConsent()
+        consent.teacherConnected()
+        consent.granted()
+        consent.stopped()
+        assertEquals(1, shown)
+
+        consent.teacherLooking()
+        assertEquals(2, shown)
+        assertEquals(ConsentState.Waiting, consent.state)
+    }
+
+    // Where the student would see Android's request, or after a no, looking
+    // asks nothing; under the teacher's lock the request waits for the unlock.
+    @Test fun lookingDoesNotAskWhenTheStudentWouldSeeIt() {
+        val loud = consent()
+        loud.teacherConnected()
+        loud.dismissed()
+        loud.teacherLooking()
+        assertEquals(1, shown)
+
+        val quiet = quietConsent()
+        quiet.teacherConnected()
+        quiet.denied()
+        quiet.teacherLooking()
+        assertEquals(2, shown)
+
+        val locked = quietConsent()
+        locked.lockedChanged(true)
+        locked.teacherLooking()
+        assertEquals(2, shown)
+        locked.lockedChanged(false)
+        assertEquals(3, shown)
+    }
 }
