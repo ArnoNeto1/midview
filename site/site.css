@@ -75,7 +75,18 @@ p { margin: 0; }
   padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
 }
 .lang:hover { color: var(--fg); border-color: var(--muted); }
-@media (max-width: 760px) { .nav { display: none; } .top .lang { margin-left: auto; } }
+/* No celular, as seções descem para uma linha própria, que rola para o lado. */
+@media (max-width: 760px) {
+  .top .wrap { flex-wrap: wrap; gap: 10px 16px; padding-bottom: 0; }
+  .top .lang { margin-left: auto; }
+  .nav {
+    order: 3; width: 100%; margin: 0; gap: 18px;
+    overflow-x: auto; scrollbar-width: none; padding-bottom: 10px;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { white-space: nowrap; }
+  html { scroll-padding-top: 100px; }
+}
 
 .btn {
   display: inline-flex; align-items: center; gap: 10px;
@@ -233,15 +244,16 @@ section.block { padding-block: 72px; border-top: 1px solid var(--line); }
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 footer .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
 
-/* Scroll Reveal (Fade in Up + Efeito Cascata) */
-.reveal {
+/* Scroll Reveal (Fade in Up + Efeito Cascata). Só com o JavaScript rodando
+   (a classe js no <html>): sem ele, tudo aparece de uma vez. */
+.js .reveal {
   opacity: 0;
   transform: translateY(36px);
   transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
               transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
-.reveal.is-visible {
+.js .reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
 }
@@ -251,3 +263,6 @@ footer .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; gap: 8px 24p
 .reveal-delay-4 { transition-delay: 360ms; }
 .reveal-delay-5 { transition-delay: 450ms; }
 .reveal-delay-6 { transition-delay: 540ms; }
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+}
