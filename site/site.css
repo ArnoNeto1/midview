@@ -263,6 +263,3 @@ footer .wrap { padding-block: 24px; display: flex; flex-wrap: wrap; gap: 8px 24p
 .reveal-delay-4 { transition-delay: 360ms; }
 .reveal-delay-5 { transition-delay: 450ms; }
 .reveal-delay-6 { transition-delay: 540ms; }
-@media (prefers-reduced-motion: reduce) {
-  .js .reveal { opacity: 1; transform: none; transition: none; }
-}
