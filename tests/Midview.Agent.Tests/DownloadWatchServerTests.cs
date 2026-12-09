@@ -216,4 +216,62 @@ public sealed class DownloadWatchServerTests : IDisposable
         await held.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.Equal(2, sends);
     }
+
+    [Fact]
+    public void AnEventLoggedWhileTheFirstBatchIsBeingSentDoesNotDropIt()
+    {
+        var first = AddDownload("a.zip");
+        AddDownload("b.zip");
+        AddDownload("c.zip");
+        Task? racing = null;
+        // Right after the first batch is read, the watcher logs another one.
+        var handler = new DownloadWatchHandler(_log, TimeSpan.FromMinutes(5), () =>
+        {
+            racing = Task.Run(() => AddDownload("d.zip"));
+            Task.WhenAny(racing, Task.Delay(500)).Wait();   // generous: it runs at once unless held back
+        });
+        var sent = new List<IReadOnlyList<DownloadEvent>>();
+        var heartbeats = 1;
+
+        handler.Hold(first.Seq, m =>
+        {
+            Assert.True(DownloadEvents.TryDecode(m.Payload, out var batch));
+            lock (sent) sent.Add(batch);
+        }, () =>
+        {
+            // Let the racing event reach its send before the hold ends.
+            racing!.Wait(TimeSpan.FromSeconds(10));
+            if (heartbeats-- > 0) { Thread.Sleep(200); return new Message(MessageType.Heartbeat, Array.Empty<byte>()); }
+            throw new IOException("receive timed out");
+        });
+
+        lock (sent)
+        {
+            var seqs = sent.SelectMany(b => b).Select(e => e.Seq).ToList();
+            Assert.Equal(new[] { first.Seq + 1, first.Seq + 2, first.Seq + 3 }, seqs);
+        }
+    }
+
+    [Fact]
+    public async Task SendsAnEmptyKeepAliveBatchWhenNothingHappens()
+    {
+        var handler = new DownloadWatchHandler(_log, TimeSpan.FromMilliseconds(100), null);
+        var sent = new List<int>();
+        var stop = new ManualResetEventSlim();
+        var held = Task.Run(() => handler.Hold(0, m =>
+        {
+            Assert.True(DownloadEvents.TryDecode(m.Payload, out var batch));
+            lock (sent) sent.Add(batch.Count);
+        }, () =>
+        {
+            stop.Wait(TimeSpan.FromSeconds(10));
+            throw new IOException("done");
+        }));
+
+        // The first (empty) batch, then at least two keep-alives.
+        await WaitUntil(() => { lock (sent) return sent.Count >= 3; });
+        stop.Set();
+        await held.WaitAsync(TimeSpan.FromSeconds(10));
+        lock (sent) Assert.All(sent, n => Assert.Equal(0, n));
+    }
 }

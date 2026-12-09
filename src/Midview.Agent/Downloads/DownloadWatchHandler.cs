@@ -10,13 +10,22 @@ namespace Midview.Agent;
 // socket closes, the hold ends and the subscription is dropped.
 public sealed class DownloadWatchHandler
 {
-    private static readonly TimeSpan KeepAlive = TimeSpan.FromSeconds(5);
-
     private readonly DownloadLog _log;
+    private readonly TimeSpan _keepAlive;
+    private readonly Action? _afterSinceRead;
 
     public DownloadWatchHandler(DownloadLog log)
+        : this(log, TimeSpan.FromSeconds(5), null)
+    {
+    }
+
+    // For tests: a shorter keep-alive, and a hook run right after the first
+    // batch is read from the log (while the hold still has it unsent).
+    internal DownloadWatchHandler(DownloadLog log, TimeSpan keepAlive, Action? afterSinceRead)
     {
         _log = log;
+        _keepAlive = keepAlive;
+        _afterSinceRead = afterSinceRead;
     }
 
     public void Hold(long lastSeen, Action<Message> send, Func<Message> receiveNext)
@@ -35,6 +44,8 @@ public sealed class DownloadWatchHandler
                 if (ended) return;
                 try
                 {
+                    // A batch never exceeds DownloadLog.MaxEvents (500), well
+                    // within Encode's uint16 count.
                     var fresh = batch.Where(e => e.Seq > sentSeq).ToList();
                     if (batch.Count > 0 && fresh.Count == 0) return;
                     send(new Message(MessageType.DownloadEvents, DownloadEvents.Encode(fresh)));
@@ -57,11 +68,18 @@ public sealed class DownloadWatchHandler
         }
 
         _log.Added += OnAdded;
-        using var timer = new Timer(_ => Send(Array.Empty<DownloadEvent>()), null, KeepAlive, KeepAlive);
+        using var timer = new Timer(_ => Send(Array.Empty<DownloadEvent>()), null, _keepAlive, _keepAlive);
         try
         {
-            // Subscribed before reading, so nothing logged in between is lost.
-            Send(_log.Since(lastSeen));
+            // Subscribed before reading, and read and sent under the gate, so
+            // an event logged meanwhile waits behind the first batch instead
+            // of overtaking it (which would drop that batch as already sent).
+            lock (gate)
+            {
+                var first = _log.Since(lastSeen);
+                _afterSinceRead?.Invoke();
+                Send(first);
+            }
             while (true)
             {
                 lock (gate)
