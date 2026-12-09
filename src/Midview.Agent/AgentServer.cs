@@ -33,6 +33,7 @@ public sealed class AgentServer
     private readonly ClassLessonHandler? _classLesson;
     private readonly ProgramInstaller? _installer;
     private readonly SwitchUserBlockHandler? _switchUserBlock;
+    private readonly DownloadWatchHandler? _downloads;
 
     // findWakeAddress is for tests: the MAC address of the card holding a
     // local address (WakeAddressLookup.Find everywhere else).
@@ -43,8 +44,10 @@ public sealed class AgentServer
         UpdateReceiver? updateReceiver = null, AppBlockCommandHandler? appBlock = null,
         LabConfigCommandHandler? labConfig = null, ProgramUninstaller? uninstaller = null, PairingService? pairing = null,
         PendingUninstalls? pendingUninstalls = null, ClassLessonHandler? classLesson = null,
-        ProgramInstaller? installer = null, SwitchUserBlockHandler? switchUserBlock = null)
+        ProgramInstaller? installer = null, SwitchUserBlockHandler? switchUserBlock = null,
+        DownloadWatchHandler? downloads = null)
     {
+        _downloads = downloads;
         _classLesson = classLesson;
         _installer = installer;
         _switchUserBlock = switchUserBlock;
@@ -144,6 +147,21 @@ public sealed class AgentServer
         {
             channel.Send(new Message(MessageType.CommandAck, CommandResult.Encode(true, "trocar usuário bloqueado")));
             _switchUserBlock.Hold(channel.Receive);
+            return;
+        }
+
+        // The teacher learns of each browser download for as long as it holds
+        // this connection; the first answer is already the first batch. Without
+        // the handler it falls through to CommandAck [0] below, which is what an
+        // Agent from before the download notice answers.
+        if (message.Type == MessageType.WatchDownloads && _downloads is not null)
+        {
+            if (!DownloadEvents.TryDecodeSince(message.Payload, out var lastSeen))
+            {
+                channel.Send(new Message(MessageType.CommandAck, new byte[] { 0 }));
+                return;
+            }
+            _downloads.Hold(lastSeen, channel.Send, channel.Receive);
             return;
         }
 

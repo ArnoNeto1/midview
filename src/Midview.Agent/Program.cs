@@ -127,6 +127,7 @@ var host = Host.CreateDefaultBuilder(args)
         // notices them on every fixed NTFS disk for the logged-on student.
         services.AddSingleton(_ => new DownloadLog(
             Path.Combine(AgentDataDirectory.DirectoryPath, "downloads.json"), () => DateTime.Now, AgentLog.Warn));
+        services.AddSingleton(provider => new DownloadWatchHandler(provider.GetRequiredService<DownloadLog>()));
         services.AddSingleton(provider =>
         {
             var lessons = provider.GetRequiredService<ClassLessonHandler>();

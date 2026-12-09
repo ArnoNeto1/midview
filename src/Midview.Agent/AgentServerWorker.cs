@@ -59,14 +59,16 @@ public sealed class AgentServerWorker : BackgroundService
     private readonly ProgramInstaller _installer;
     private readonly StudentCtrlAltDelLockdown _ctrlAltDelLockdown;
     private readonly ScreenLockSignal _screenLockSignal;
+    private readonly DownloadWatchHandler _downloads;
 
     public AgentServerWorker(
         ScheduledShutdown scheduledShutdown, PowerCommandHandler powerHandler, UpdateReceiver updateReceiver,
         AppBlockCommandHandler appBlock, LabConfigCommandHandler labConfig, ProgramUninstaller uninstaller,
         PendingUninstalls pendingUninstalls, TrustStore masterTrustStore, PairingService pairing,
         ClassLessonHandler classLesson, ProgramInstaller installer, StudentCtrlAltDelLockdown ctrlAltDelLockdown,
-        ScreenLockSignal screenLockSignal)
+        ScreenLockSignal screenLockSignal, DownloadWatchHandler downloads)
     {
+        _downloads = downloads;
         _ctrlAltDelLockdown = ctrlAltDelLockdown;
         _screenLockSignal = screenLockSignal;
         _classLesson = classLesson;
@@ -173,7 +175,7 @@ public sealed class AgentServerWorker : BackgroundService
                             _powerHandler, scheduledShutdown: _scheduledShutdown, updateReceiver: _updateReceiver,
                             appBlock: _appBlock, labConfig: _labConfig, uninstaller: _uninstaller, pairing: _pairing,
                             pendingUninstalls: _pendingUninstalls, classLesson: _classLesson, installer: _installer,
-                            switchUserBlock: switchUserBlock);
+                            switchUserBlock: switchUserBlock, downloads: _downloads);
                         if (failing)
                         {
                             AgentLog.Warn("AgentServer: listening again.");
