@@ -115,4 +115,28 @@ public class DownloadLogTests : IDisposable
         log.Add(C("a"), 1, 1, "u");
         Assert.Equal(new long[] { 1 }, seen);
     }
+
+    [Fact]
+    public void LockedFileOnLoadNeverRestartsAtOne()
+    {
+        File.WriteAllText(Path_, "{\"LastSeq\": 41, \"Entries\": []}");
+        var logged = new List<string>();
+        using var held = new FileStream(Path_, FileMode.Open, FileAccess.Read, FileShare.None);
+        var log = new DownloadLog(Path_, () => _now, logged.Add);
+        var floor = DateTime.UtcNow.Ticks / 10_000_000;
+        Assert.True(log.Add(C("a", null), 1, 1, "u")!.Seq > floor - 5);
+        Assert.NotEmpty(logged);
+    }
+
+    [Fact]
+    public void SaveFailureKeepsNumberingAndLogsOnce()
+    {
+        Directory.CreateDirectory(Path_); // the log path is a directory: every save fails
+        var logged = new List<string>();
+        var log = new DownloadLog(Path_, () => _now, logged.Add);
+        Assert.Equal(1, log.Add(C("a", null), 1, 1, "u")!.Seq);
+        Assert.Equal(2, log.Add(C("b", null), 2, 1, "u")!.Seq);
+        Assert.Equal(2, log.Since(0).Count);
+        Assert.Single(logged.Where(l => l.Contains("not saved")));
+    }
 }

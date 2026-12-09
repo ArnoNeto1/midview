@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Midview.Protocol;
@@ -29,14 +30,17 @@ public sealed class DownloadLog
     private readonly string _path;
     private readonly Func<DateTime> _localNow;
     private readonly object _lock = new();
+    private readonly Action<string>? _log;
+    private bool _saveFailing;
     private State _state;
 
     public event Action<DownloadEvent>? Added;
 
-    public DownloadLog(string path, Func<DateTime> localNow)
+    public DownloadLog(string path, Func<DateTime> localNow, Action<string>? log = null)
     {
         _path = path;
         _localNow = localNow;
+        _log = log;
         _state = Load();
         lock (_lock) Prune();
     }
@@ -81,7 +85,7 @@ public sealed class DownloadLog
         }
     }
 
-    private static string DayOf(DateTime t) => t.ToString("yyyy-MM-dd");
+    private static string DayOf(DateTime t) => t.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     private void Prune()
     {
@@ -97,8 +101,13 @@ public sealed class DownloadLog
             if (!File.Exists(_path)) return new State();
             text = File.ReadAllText(_path);
         }
-        catch (IOException) { return new State(); }
-        catch (UnauthorizedAccessException) { return new State(); }
+        catch (Exception e)
+        {
+            // Cannot read the file: it may hold a higher number than we know, so
+            // never restart at 1.
+            _log?.Invoke("downloads log unreadable: " + e.Message);
+            return new State { LastSeq = DateTime.UtcNow.Ticks / 10_000_000 };
+        }
 
         try
         {
@@ -126,7 +135,13 @@ public sealed class DownloadLog
             File.WriteAllText(temp, JsonSerializer.Serialize(_state));
             File.Move(temp, _path, overwrite: true);
         }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
+        catch (Exception e)
+        {
+            // Keep the in-memory state; report only the first failure after a success.
+            if (!_saveFailing) _log?.Invoke("downloads log not saved: " + e.Message);
+            _saveFailing = true;
+            return;
+        }
+        _saveFailing = false;
     }
 }
