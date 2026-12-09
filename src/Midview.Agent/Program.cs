@@ -123,6 +123,17 @@ var host = Host.CreateDefaultBuilder(args)
             new SessionPairingCodeDisplay(new UserSessionProcessLauncher(sessionExecutablePath)),
             () => DateTime.Now, Environment.MachineName,
             () => SessionIdentity.EnsureExists(SessionIdentity.DefaultCertificatePath)));
+        // The day's browser downloads (downloads.json), and the watcher that
+        // notices them on every fixed NTFS disk for the logged-on student.
+        services.AddSingleton(_ => new DownloadLog(
+            Path.Combine(AgentDataDirectory.DirectoryPath, "downloads.json"), () => DateTime.Now, AgentLog.Warn));
+        services.AddSingleton(provider =>
+        {
+            var lessons = provider.GetRequiredService<ClassLessonHandler>();
+            return new DownloadWatcher(
+                provider.GetRequiredService<DownloadLog>(), () => StudentForDownloads(lessons),
+                DownloadWatcher.FixedNtfsVolumes(), AgentLog.Warn);
+        });
         services.AddHostedService<MidviewAgentWorker>();
         services.AddHostedService<AgentServerWorker>();
         services.AddHostedService<DiscoveryWorker>();
@@ -133,8 +144,40 @@ var host = Host.CreateDefaultBuilder(args)
     })
     .Build();
 
+// Its own thread; a failure here never keeps the Agent from running.
+TryStep("start the download watcher", () => host.Services.GetRequiredService<DownloadWatcher>().Start());
+
 host.Run();
 return 0;
+
+// The logged-on student's account name and folders, for the download watcher;
+// null while nobody is logged on. The class folder only during a lesson.
+static (string User, StudentFolders Folders)? StudentForDownloads(ClassLessonHandler lessons)
+{
+    if (UserSessionProcessLauncher.LoggedOnStudent() is not { } logged) return null;
+    var profile = StudentDesktopCheck.ProfileImagePathOf(logged.Student);
+    if (profile is null) return null;
+
+    var desktop = logged.Desktop ?? Path.Combine(profile, "Desktop");
+    var lesson = lessons.Current;
+    var folders = new StudentFolders(desktop, Path.Combine(profile, "Downloads"), Path.Combine(profile, "Documents"),
+        lesson.IsOn ? Path.Combine(desktop, lesson.FolderName) : null);
+    return (AccountNameOf(logged.Student), folders);
+}
+
+static string AccountNameOf(SecurityIdentifier sid)
+{
+    try
+    {
+        var account = ((NTAccount)sid.Translate(typeof(NTAccount))).Value;
+        return account[(account.LastIndexOf('\\') + 1)..];
+    }
+    catch (SystemException)
+    {
+        // Not mapped (a deleted account) or no domain to ask: the SID itself.
+        return sid.Value;
+    }
+}
 
 // Each step isolated from the others: none of them may keep the Agent from
 // starting (and so from listening for the teacher's commands).
