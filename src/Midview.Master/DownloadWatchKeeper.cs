@@ -131,7 +131,9 @@ public sealed class DownloadWatchKeeper : IDisposable
             }
 
             using var heartbeats = new CancellationTokenSource();
-            var heartbeatThread = new Thread(() => SendHeartbeats(channel, heartbeats.Token))
+            // Taken here: the thread may start after this block has disposed the source.
+            var heartbeatToken = heartbeats.Token;
+            var heartbeatThread = new Thread(() => SendHeartbeats(channel, heartbeatToken))
             {
                 IsBackground = true,
                 Name = $"Download watch heartbeat {_machine.Name}",
@@ -169,9 +171,9 @@ public sealed class DownloadWatchKeeper : IDisposable
 
     private void SendHeartbeats(SecureChannel channel, CancellationToken stop)
     {
-        using var both = CancellationTokenSource.CreateLinkedTokenSource(stop, _stop.Token);
         try
         {
+            using var both = CancellationTokenSource.CreateLinkedTokenSource(stop, _stop.Token);
             while (!both.Token.WaitHandle.WaitOne(_heartbeatInterval))
             {
                 channel.Send(new Message(MessageType.Heartbeat, Array.Empty<byte>()));
@@ -185,7 +187,7 @@ public sealed class DownloadWatchKeeper : IDisposable
 
     private void Raise(IReadOnlyList<DownloadEvent> batch)
     {
-        if (batch.Count == 0)
+        if (batch.Count == 0 || _stop.IsCancellationRequested)
         {
             return;
         }

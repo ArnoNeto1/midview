@@ -160,7 +160,37 @@ public class DownloadWatchKeeperTests : IDisposable
             {
                 await OnAThreadOfItsOwn(channel.Receive);
             }
-        }).WaitAsync(Timeout);
+        }).WaitAsync(TimeSpan.FromSeconds(2));
+    }
+
+    // A malformed batch right after the first makes the keeper leave its watch
+    // while the heartbeat thread may not have started yet: that must not throw
+    // on the thread (which would end the process), nor stop the retries.
+    [Fact]
+    public async Task ALeaveRightAfterStartingTheHeartbeatsDoesNotCrash()
+    {
+        using var agent = new ScriptedAgent(_agentCertificate, _masterCertificate);
+        using var keeper = NewKeeper(agent, () => 0);
+        var unhandled = new System.Collections.Concurrent.ConcurrentQueue<Exception>();
+        UnhandledExceptionEventHandler handler = (_, e) => unhandled.Enqueue((Exception)e.ExceptionObject);
+        AppDomain.CurrentDomain.UnhandledException += handler;
+        try
+        {
+            keeper.Start();
+            for (var round = 0; round < 40; round++)
+            {
+                using var channel = await agent.Accept().WaitAsync(Timeout);
+                await OnAThreadOfItsOwn(channel.Receive).WaitAsync(Timeout);
+                channel.Send(new Message(MessageType.DownloadEvents, DownloadEvents.Encode(Array.Empty<DownloadEvent>())));
+                channel.Send(new Message(MessageType.DownloadEvents, new byte[] { 0xFF }));
+            }
+            await Task.Delay(300);
+        }
+        finally
+        {
+            AppDomain.CurrentDomain.UnhandledException -= handler;
+        }
+        Assert.Empty(unhandled);
     }
 
     private static Task<T> OnAThreadOfItsOwn<T>(Func<T> work) =>
