@@ -110,4 +110,35 @@ public class DownloadDayTests : IDisposable
         Assert.Equal(1, day.LastSeen("PC-1"));
         Assert.Single(day.All);
     }
+
+    [Fact]
+    public void EmptyEntriesInTheFileAreLeftOut()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(FilePath,
+            "{\"Day\":\"2026-12-09\",\"LastSeen\":{\"PC-1\":2},\"Shown\":{},\"Events\":[null,{\"Machine\":\"PC-1\",\"Event\":null}]}");
+
+        var day = Open();
+
+        Assert.Empty(day.All);
+        Assert.Equal(0, day.Unseen("PC-1"));
+        Assert.Equal(2, day.LastSeen("PC-1"));
+    }
+
+    [Fact]
+    public void TheDayIsWrittenTheSameWhateverTheCulture()
+    {
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            // A Hijri calendar would write another year.
+            System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("ar-SA");
+            Open().Add("PC-1", new[] { Event(1) });
+            Assert.Contains("\"Day\":\"2026-12-09\"", File.ReadAllText(FilePath));
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = culture;
+        }
+    }
 }

@@ -139,11 +139,14 @@ public partial class MainWindow
         // Placed before it shows, again once its height is known.
         StackNotices();
         window.SizeChanged += (_, _) => StackNotices();
-        // Closed some other way (Alt+F4): its place goes to the next.
+        // Closed some other way (Alt+F4): its place goes to the next. Out of
+        // the list first, so the hide that Dismiss calls doesn't close it again
+        // (closing a closed window throws).
         window.Closed += (_, _) =>
         {
-            if (_noticeWindows.Contains(window))
+            if (_noticeWindows.Remove(window))
             {
+                StackNotices();
                 Notices.Dismiss(machine);
             }
         };

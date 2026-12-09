@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Text.Json;
 using Midview.Protocol;
@@ -120,7 +121,7 @@ public sealed class DownloadDay
 
     private void RollOver()
     {
-        var today = _localNow().ToString("yyyy-MM-dd");
+        var today = _localNow().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         if (_state.Day == today)
         {
             return;
@@ -135,10 +136,15 @@ public sealed class DownloadDay
     {
         try
         {
-            return JsonSerializer.Deserialize<State>(File.ReadAllText(path)) is { } state
-                && state.Events is not null && state.LastSeen is not null && state.Shown is not null
-                ? state
-                : new State();
+            if (JsonSerializer.Deserialize<State>(File.ReadAllText(path)) is not { } state
+                || state.Events is null || state.LastSeen is null || state.Shown is null)
+            {
+                return new State();
+            }
+            // A hand-edited or damaged file may hold empty entries: the window
+            // would trip on them.
+            state.Events.RemoveAll(e => e?.Event is null || e.Machine is null);
+            return state;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
