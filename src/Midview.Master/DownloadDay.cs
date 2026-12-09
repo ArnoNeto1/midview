@@ -91,13 +91,16 @@ public sealed class DownloadDay
     }
 
     // How many of that machine's downloads the teacher hasn't looked at yet.
-    public int Unseen(string machine)
+    public int Unseen(string machine) => Unseen(machine, _ => true);
+
+    // Only those that count (the badge counts those the setting alerts of).
+    public int Unseen(string machine, Func<DownloadEvent, bool> counts)
     {
         lock (_gate)
         {
             RollOver();
             var shown = _state.Shown.GetValueOrDefault(machine);
-            return _state.Events.Count(e => e.Machine == machine && e.Event.Seq > shown);
+            return _state.Events.Count(e => e.Machine == machine && e.Event.Seq > shown && counts(e.Event));
         }
     }
 

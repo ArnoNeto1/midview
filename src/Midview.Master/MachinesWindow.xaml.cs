@@ -45,11 +45,12 @@ public partial class MachinesWindow : MidviewWindow
         Action<KnownMachine> addPaired, Func<IReadOnlyList<FoundMachine>, Task<int>> refreshAddresses, Action openAdvanced,
         Action openGiveAccess, Action openJoinClass, Action<AndroidDeviceKind> openPhoneUpdate,
         Action<AndroidDeviceKind, bool> openPreparePhones, DeviceRoomCallbacks roomDevices,
-        MachinesWindow.RoomPlacesSetting? roomPlaces = null)
+        MachinesWindow.RoomPlacesSetting? roomPlaces = null, MachinesWindow.DownloadAlertsSetting? downloadAlerts = null)
     {
         InitializeComponent();
         ShowPinToolbar();
         ShowRoomPlaces(roomPlaces);
+        ShowDownloadAlerts(downloadAlerts);
         _roster = roster;
         _roomDevices = roomDevices;
         ShowPhoneSetup(PreparePhoneSpan, PhoneProvisioning.Setup, OpenCableSteps);
@@ -118,6 +119,30 @@ public partial class MachinesWindow : MidviewWindow
 
     private void OnKeepPlacesChanged(object sender, RoutedEventArgs e) =>
         _roomPlaces?.Set(KeepPlacesCheckBox.IsChecked == true);
+
+    // "Avisar de downloads": the classroom grid's own setting
+    // (MainWindow.DownloadAlerts), changed and saved there at once. Without
+    // it (null) the card isn't shown.
+    public sealed record DownloadAlertsSetting(Func<DownloadAlerts> Get, Action<DownloadAlerts> Set);
+
+    private DownloadAlertsSetting? _downloadAlerts;
+
+    private void ShowDownloadAlerts(DownloadAlertsSetting? downloadAlerts)
+    {
+        _downloadAlerts = null; // no saving while the choice is filled in
+        DownloadAlertsCard.Visibility = downloadAlerts is null ? Visibility.Collapsed : Visibility.Visible;
+        var alerts = downloadAlerts?.Get() ?? DownloadAlerts.All;
+        AlertsAllChoice.IsChecked = alerts == DownloadAlerts.All;
+        AlertsProgramsChoice.IsChecked = alerts == DownloadAlerts.ProgramsOnly;
+        AlertsOffChoice.IsChecked = alerts == DownloadAlerts.Off;
+        _downloadAlerts = downloadAlerts;
+    }
+
+    private void OnDownloadAlertsChanged(object sender, RoutedEventArgs e) =>
+        _downloadAlerts?.Set(
+            AlertsProgramsChoice.IsChecked == true ? DownloadAlerts.ProgramsOnly
+            : AlertsOffChoice.IsChecked == true ? DownloadAlerts.Off
+            : DownloadAlerts.All);
 
     // "Fixar a barra de cima ao abrir a tela do aluno": saved at once, for
     // the next student's screen window (ViewWindowSettings).

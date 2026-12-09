@@ -317,6 +317,8 @@
                                             <MenuItem Tag="uma" Header="Conversar (chat)..." local:DeviceActions.Action="Chat" Click="OnChatMachineClicked" />
                                             <MenuItem Header="Enviar arquivo..." local:DeviceActions.Action="SendFile" Click="OnFileMachineClicked" />
                                             <MenuItem Header="Recolher arquivos..." local:DeviceActions.Action="CollectFiles" Click="OnCollectMachineClicked" />
+                                            <!-- The day's list of the room's downloads ("Downloads da aula"), whatever the machines. -->
+                                            <MenuItem Header="Downloads..." Click="OnDownloadsMachineClicked" />
                                             <Separator />
                                             <!-- Filled with the saved items when opened (MainWindow.LaunchMenu.cs). -->
                                             <MenuItem local:DeviceActions.Action="OpenWebsite" Header="Abrir site" SubmenuOpened="OnWebsiteSubmenuOpened" PreviewKeyDown="OnWebsiteSubmenuKeyDown">
@@ -512,6 +514,19 @@
                                                 <Style TargetType="TextBlock">
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding BlockBadge}" Value="">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <!-- "⬇ 2" until the teacher opens "Downloads da aula" (MachineTile.DownloadBadge). -->
+                                        <TextBlock Text="{Binding DownloadBadge}" FontSize="11" Foreground="{StaticResource TelaBrush}" FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center" Margin="4,3,4,2" TextAlignment="Center" ToolTip="Downloads novos nesta máquina">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding DownloadBadge}" Value="">
                                                             <Setter Property="Visibility" Value="Collapsed" />
                                                         </DataTrigger>
                                                     </Style.Triggers>

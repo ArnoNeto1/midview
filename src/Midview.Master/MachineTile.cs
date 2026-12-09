@@ -19,6 +19,7 @@ public sealed class MachineTile : INotifyPropertyChanged
     private ImageSource? _thumbnail;
     private string _status = "Conectando...";
     private string _blockBadge = string.Empty;
+    private string _downloadBadge = string.Empty;
     private bool _isSelected;
     private string _screenLockBadge = string.Empty;
     private bool _screenLockAlert;
@@ -73,6 +74,21 @@ public sealed class MachineTile : INotifyPropertyChanged
             if (_blockBadge != value)
             {
                 _blockBadge = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    // "⬇ 2": downloads on the machine the teacher hasn't looked at yet in
+    // "Downloads da aula" (DownloadText.Badge); empty when there are none.
+    public string DownloadBadge
+    {
+        get => _downloadBadge;
+        set
+        {
+            if (_downloadBadge != value)
+            {
+                _downloadBadge = value;
                 OnPropertyChanged();
             }
         }

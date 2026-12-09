@@ -106,6 +106,7 @@ public partial class MainWindow : MidviewWindow
         LoadTileLayout(gridView);
         _onlineOnly = gridView.OnlineOnly;
         _keepPlacesOnline = gridView.KeepPlacesOnline;
+        _downloadAlerts = gridView.Alerts;
         OnlineOnlyButton.IsChecked = _onlineOnly;
         _devices = gridView.Devices;
         ShowScreensBadge();
@@ -1624,7 +1625,8 @@ public partial class MainWindow : MidviewWindow
                     ActOnRoomDevices,
                     devices => _ringing.AllRinging(devices, DateTime.Now),
                     CanWipe),
-                new MachinesWindow.RoomPlacesSetting(() => KeepPlacesOnline, keep => KeepPlacesOnline = keep)) { Owner = this };
+                new MachinesWindow.RoomPlacesSetting(() => KeepPlacesOnline, keep => KeepPlacesOnline = keep),
+                new MachinesWindow.DownloadAlertsSetting(() => DownloadAlerts, alerts => DownloadAlerts = alerts)) { Owner = this };
             window.Closed += (_, _) => _machinesWindow = null;
             _machinesWindow = window;
             OwnedWindow.ReturnToOwnerWhenClosed(window);
@@ -1847,6 +1849,7 @@ public partial class MainWindow : MidviewWindow
             tile.BlockBadge = PhoneAppBlockText.Badge(status, classBlockExpected: Volatile.Read(ref _phoneAppPolicy) is { IsActive: true }));
         _pollers.Add(tile, poller);
         poller.Start();
+        StartDownloadWatch(tile);
     }
 
     private void RemoveTileAt(int index)
@@ -1878,6 +1881,7 @@ public partial class MainWindow : MidviewWindow
         {
             poller.Dispose();
         }
+        StopDownloadWatch(tile);
     }
 
     // An empty thumbnail means the machine answered but couldn't capture
@@ -1953,6 +1957,7 @@ public partial class MainWindow : MidviewWindow
             poller.Dispose();
         }
         _pollers.Clear();
+        StopDownloadWatches();
 
         // The lesson goes on: the next Master to open carries on with it. The
         // host closes first, so no colleague's command reaches a sync stopping.

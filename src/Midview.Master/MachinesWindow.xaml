@@ -283,7 +283,7 @@
             <Grid x:Name="AdvancedPanel" Style="{StaticResource PagePanel}">
                 <StackPanel>
                     <local:DialogHeader Icon="&#xE713;" Heading="Avançado" Accent="{StaticResource ConfigurarBrush}"
-                        Content="Identidade deste computador, adição manual de máquina (em outra rede, ou para corrigir o endereço), como a tela do aluno abre e como as telas da sala ficam com &quot;Só online&quot;." />
+                        Content="Identidade deste computador, adição manual de máquina (em outra rede, ou para corrigir o endereço), como a tela do aluno abre, como as telas da sala ficam com &quot;Só online&quot; e de quais downloads dos alunos você é avisado." />
                     <Border Style="{StaticResource Card}" Margin="0,16,0,0">
                         <Button Content="Ajustes avançados..." Click="OnAdvancedClicked" HorizontalAlignment="Left" Padding="14,6" />
                     </Border>
@@ -305,6 +305,20 @@
                                       Content="Com &quot;Só online&quot;, manter cada tela no lugar da sala" />
                             <TextBlock Style="{StaticResource Hint}" FontSize="12.5" Margin="24,4,0,0"
                                        Text="Com a sala organizada (Organizar sala), as máquinas desligadas somem e deixam o lugar vazio, e as outras ficam onde você as pôs. Sem marcar, as telas ligadas se juntam por nome, para caberem sem precisar rolar. Vale para este computador." />
+                        </StackPanel>
+                    </Border>
+                    <!-- Which students' downloads raise the corner notice and the tile's badge, kept on this PC (GridView.Alerts). -->
+                    <Border x:Name="DownloadAlertsCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Avisar de downloads" Style="{StaticResource CardTitle}" />
+                            <RadioButton x:Name="AlertsAllChoice" GroupName="DownloadAlerts" Margin="0,10,0,4"
+                                         Content="Todos os arquivos" Checked="OnDownloadAlertsChanged" />
+                            <RadioButton x:Name="AlertsProgramsChoice" GroupName="DownloadAlerts" Margin="0,2,0,4"
+                                         Content="Só programas e compactados" Checked="OnDownloadAlertsChanged" />
+                            <RadioButton x:Name="AlertsOffChoice" GroupName="DownloadAlerts" Margin="0,2,0,0"
+                                         Content="Não avisar" Checked="OnDownloadAlertsChanged" />
+                            <TextBlock Style="{StaticResource Hint}" FontSize="12.5" Margin="24,6,0,0" TextWrapping="Wrap"
+                                       Text="Quando um aluno baixa um arquivo, aparece um aviso no canto da tela e um selo no quadro da máquina. &quot;Só programas e compactados&quot; avisa só de .exe, .msi, .zip, .rar e parecidos. A lista &quot;Downloads da aula&quot; (botão direito numa máquina) sempre mostra todos. Vale para este computador." />
                         </StackPanel>
                     </Border>
                 </StackPanel>
