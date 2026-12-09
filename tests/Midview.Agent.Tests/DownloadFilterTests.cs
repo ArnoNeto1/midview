@@ -115,4 +115,34 @@ public class DownloadFilterTests
         Assert.Equal("Área de Trabalho",
             DownloadFilter.Decide(@"C:\Users\a\Desktop\Pasta da turma - 7A\x.exe", Web(), f)!.FolderLabel);
     }
+
+    [Theory]
+    [InlineData("https://a.com/files/pack.zip", null)]
+    [InlineData("https://a.com/files/Meu%20Pacote.RAR", null)]
+    [InlineData("https://a.com/get?id=1", "https://a.com/files/pack.7z")]
+    public void Decide_FileExtractedFromADownloadedArchive_IsNull(string host, string? referrer) =>
+        Assert.Null(DownloadFilter.Decide(@"C:\Users\a\Downloads\pack\leia-me.txt", new ZoneMark(3, host, referrer), Folders));
+
+    [Theory]
+    [InlineData(@"C:\Users\a\Downloads\pack.zip", "https://a.com/files/pack.zip")]
+    [InlineData(@"C:\Users\a\Downloads\PACK.ZIP", "https://a.com/files/pack.zip")]
+    [InlineData(@"C:\Users\a\Downloads\pack (1).zip", "https://a.com/files/pack.zip")]
+    [InlineData(@"C:\Users\a\Downloads\Meu Pacote.rar", "https://a.com/files/Meu%20Pacote.rar")]
+    [InlineData(@"C:\Users\a\Downloads\x.exe", "https://a.com/files/x.exe")]
+    public void Decide_TheArchiveItself_IsCounted(string path, string host) =>
+        Assert.NotNull(DownloadFilter.Decide(path, new ZoneMark(3, host, null), Folders));
+
+    [Fact]
+    public void Decide_UnderTheWindowsFolderOfThisPc_IsNull() =>
+        Assert.Null(DownloadFilter.Decide(
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp", "f.exe"), Web(), Folders));
+
+    [Theory]
+    [InlineData(@"C:\Users\a\Downloads\x.exe", true)]
+    [InlineData(@"C:\Users\a\Downloads\x.crdownload", false)]
+    [InlineData(@"C:\Users\a\AppData\Local\Google\Chrome\User Data\Default\Cache\f", false)]
+    [InlineData(@"C:\Windows\Temp\f", false)]
+    [InlineData(@"C:\Users\a\Downloads\", false)]
+    public void WorthReading_ByPathAlone(string path, bool expected) =>
+        Assert.Equal(expected, DownloadFilter.WorthReading(path));
 }

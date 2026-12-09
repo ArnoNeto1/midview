@@ -74,6 +74,9 @@ public sealed class DownloadWatchHandler
             // Subscribed before reading, and read and sent under the gate, so
             // an event logged meanwhile waits behind the first batch instead
             // of overtaking it (which would drop that batch as already sent).
+            // The Master heard more than this log ever numbered (the PC lost its
+            // log): number on above it, or nothing would reach it for a while.
+            _log.CatchUpTo(lastSeen);
             lock (gate)
             {
                 var first = _log.Since(lastSeen);

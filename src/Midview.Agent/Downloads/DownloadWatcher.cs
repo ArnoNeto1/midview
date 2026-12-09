@@ -143,7 +143,8 @@ public sealed class DownloadWatcher : IDisposable
             List<UsnRecord> records;
             try
             {
-                records = UsnJournal.Read(volume, out var volumeMore);
+                // No student logged on: nothing to resolve paths for.
+                records = UsnJournal.Read(volume, () => Student() is not null, out var volumeMore);
                 more |= volumeMore;
             }
             catch (IOException e)
@@ -235,6 +236,8 @@ public sealed class DownloadWatcher : IDisposable
 
     private void Consider(string path, long fileId, (string User, StudentFolders Folders) student)
     {
+        // The path alone rules most files out, before their mark is read.
+        if (!DownloadFilter.WorthReading(path)) return;
         var text = UsnJournal.ReadZoneIdentifier(path);
         if (text is null) return;
         var candidate = DownloadFilter.Decide(path, ZoneIdentifier.Parse(text), student.Folders);

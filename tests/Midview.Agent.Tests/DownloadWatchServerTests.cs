@@ -274,4 +274,37 @@ public sealed class DownloadWatchServerTests : IDisposable
         await held.WaitAsync(TimeSpan.FromSeconds(10));
         lock (sent) Assert.All(sent, n => Assert.Equal(0, n));
     }
+
+    [Fact]
+    public async Task ATeacherWhoHeardMoreThanTheLogStillGetsTodaysAndNewDownloads()
+    {
+        // The PC lost its log (reinstalled): it numbers from low again, while
+        // the teacher's Master already heard numbers far above.
+        var before = AddDownload("antes.zip");
+        var heard = before.Seq + 1000;
+        var handler = new DownloadWatchHandler(_log, TimeSpan.FromMinutes(5), null);
+        var sent = new List<DownloadEvent>();
+        var stop = new ManualResetEventSlim();
+        var held = Task.Run(() => handler.Hold(heard, m =>
+        {
+            Assert.True(DownloadEvents.TryDecode(m.Payload, out var batch));
+            lock (sent) sent.AddRange(batch);
+        }, () =>
+        {
+            stop.Wait(TimeSpan.FromSeconds(10));
+            throw new IOException("done");
+        }));
+
+        await WaitUntil(() => { lock (sent) return sent.Count == 1; });
+        AddDownload("depois.zip");
+        await WaitUntil(() => { lock (sent) return sent.Count == 2; });
+        stop.Set();
+        await held.WaitAsync(TimeSpan.FromSeconds(10));
+
+        lock (sent)
+        {
+            Assert.Equal(new[] { "antes.zip", "depois.zip" }, sent.Select(e => e.FileName));
+            Assert.Equal(new[] { heard + 1, heard + 2 }, sent.Select(e => e.Seq));
+        }
+    }
 }

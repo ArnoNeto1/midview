@@ -81,10 +81,12 @@ internal static class UsnJournal
         return new UsnVolume(volume, handle, data.UsnJournalID, data.NextUsn);
     }
 
-    // The interesting records since the last read, one per file, paths resolved.
-    // Moves volume.NextUsn on; more is true when the buffer filled up and more
-    // records are waiting. Throws IOException when the journal is gone.
-    public static List<UsnRecord> Read(UsnVolume volume, out bool more)
+    // The interesting records since the last read, one per file, paths resolved
+    // when resolvePaths says so (asked once, only when there are records; the
+    // paths are null otherwise). Moves volume.NextUsn on; more is true when the
+    // buffer filled up and more records are waiting. Throws IOException when the
+    // journal is gone.
+    public static List<UsnRecord> Read(UsnVolume volume, Func<bool> resolvePaths, out bool more)
     {
         more = false;
         var input = new ReadUsnJournalDataV0
@@ -117,11 +119,13 @@ internal static class UsnJournal
 
         var result = new List<UsnRecord>();
         var seen = new HashSet<long>();
+        bool? resolve = null;
         for (var i = raw.Count - 1; i >= 0; i--)
         {
             var r = raw[i];
             if (!IsInteresting(r.Reason, r.Attributes) || !seen.Add(r.FileId)) continue;
-            result.Add(new UsnRecord(r.FileId, PathOf(volume, r.FileId), r.Reason));
+            resolve ??= resolvePaths();
+            result.Add(new UsnRecord(r.FileId, resolve.Value ? PathOf(volume, r.FileId) : null, r.Reason));
         }
         result.Reverse();
         return result;
@@ -187,6 +191,9 @@ internal static class UsnJournal
     // the file has none (or it can't be read).
     public static string? ReadZoneIdentifier(string path)
     {
+        // Most files have no mark: asking first costs one call, where a failed
+        // open would cost an exception per file.
+        if (!File.Exists(path + ":Zone.Identifier")) return null;
         try
         {
             using var stream = new FileStream(path + ":Zone.Identifier", FileMode.Open, FileAccess.Read,

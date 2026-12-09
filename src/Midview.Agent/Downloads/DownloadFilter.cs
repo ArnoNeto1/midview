@@ -16,26 +16,42 @@ public static class DownloadFilter
 
     private static readonly Regex DrivePath = new(@"^[A-Za-z]:\\", RegexOptions.Compiled);
 
+    private static readonly string[] ArchiveExtensions = { ".zip", ".rar", ".7z" };
+
+    private static readonly string WindowsFolder = WindowsFolderOf();
+
     // Returns the download, or null when the file is not one a browser brought
     // from the internet (or is a browser's own half-written or cached file).
     public static DownloadCandidate? Decide(string fullPath, ZoneMark mark, StudentFolders folders)
     {
         if (mark.ZoneId is not (3 or 4)) return null;
+        if (!WorthReading(fullPath)) return null;
 
         var fileName = Path.GetFileName(fullPath);
         var folder = Path.GetDirectoryName(fullPath) ?? "";
-        if (fileName.Length == 0) return null;
-
-        foreach (var ext in IgnoredExtensions)
-            if (fileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase)) return null;
-
-        if (IsIgnoredLocation(folder)) return null;
 
         // Pulled out of a zip or copied from a disk: the mark points at a local path.
         if (IsLocalSource(mark.HostUrl) || IsLocalSource(mark.ReferrerUrl)) return null;
 
+        // Pulled out of a downloaded archive by WinRAR or 7-Zip, which copy the
+        // archive's mark (its web address) onto every file they extract.
+        if (IsFromArchive(mark.HostUrl, fileName) || IsFromArchive(mark.ReferrerUrl, fileName)) return null;
+
         var site = HostOf(mark.HostUrl) ?? HostOf(mark.ReferrerUrl);
         return new DownloadCandidate(fileName, folder, LabelOf(folder, folders), site, mark.HostUrl);
+    }
+
+    // What can be told from the path alone, before the file's mark is read: false
+    // for a browser's half-written file, or a file in a cache or a system folder.
+    public static bool WorthReading(string fullPath)
+    {
+        var fileName = Path.GetFileName(fullPath);
+        if (fileName.Length == 0) return false;
+
+        foreach (var ext in IgnoredExtensions)
+            if (fileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase)) return false;
+
+        return !IsIgnoredLocation(Path.GetDirectoryName(fullPath) ?? "");
     }
 
     private static bool IsIgnoredLocation(string folder)
@@ -48,7 +64,30 @@ public static class DownloadFilter
             && dir.IndexOf(@"\Cache", local + @"\AppData\Local".Length, StringComparison.OrdinalIgnoreCase) >= 0)
             return true;
 
-        return IsUnder(dir, @"C:\Windows") || IsUnder(dir, @"C:\ProgramData\Midview");
+        return IsUnder(dir, WindowsFolder) || IsUnder(dir, @"C:\ProgramData\Midview");
+    }
+
+    private static string WindowsFolderOf()
+    {
+        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        return string.IsNullOrEmpty(windows) ? @"C:\Windows" : windows;
+    }
+
+    // The url names an archive (its last path segment, decoded) and the file is
+    // not that archive: the browser may have added " (1)" before the extension.
+    private static bool IsFromArchive(string? url, string fileName)
+    {
+        if (url is null || !Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
+        var segment = Uri.UnescapeDataString(uri.AbsolutePath.TrimEnd('/'));
+        segment = segment[(segment.LastIndexOf('/') + 1)..];
+        var ext = Path.GetExtension(segment);
+        if (!ArchiveExtensions.Contains(ext, StringComparer.OrdinalIgnoreCase)) return false;
+
+        if (string.Equals(fileName, segment, StringComparison.OrdinalIgnoreCase)) return false;
+        var stem = Path.GetFileNameWithoutExtension(segment);
+        var sameArchiveRenamed = fileName.EndsWith(ext, StringComparison.OrdinalIgnoreCase)
+            && fileName.StartsWith(stem, StringComparison.OrdinalIgnoreCase);
+        return !sameArchiveRenamed;
     }
 
     private static bool IsLocalSource(string? url) =>
