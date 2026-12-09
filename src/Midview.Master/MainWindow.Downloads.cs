@@ -12,11 +12,8 @@ namespace Midview.Master;
 // teacher opens the list.
 public partial class MainWindow
 {
-    // A keeper's first answer is what the PC downloaded while this Master
-    // wasn't listening (it was closed): the list and the badge get it, the
-    // corner doesn't. Told by when it comes, not by the downloads' own times:
-    // a student PC's clock may be off.
-    private static readonly TimeSpan BacklogGrace = TimeSpan.FromSeconds(10);
+    // The tile menu's "Downloads..." (MainWindow.xaml).
+    private const string DownloadsUid = "downloads";
 
     // Space between two notices stacked in the corner.
     private const double NoticeSpacing = 8;
@@ -64,12 +61,16 @@ public partial class MainWindow
             return;
         }
         var keeper = new DownloadWatchKeeper(machine, agentThumbprint, _masterCertificate, () => _downloadDay.LastSeen(machine.Name));
-        var started = Environment.TickCount64;
         // On the keeper's thread: the day's file is written there, only the
-        // screen's part goes to the UI thread.
-        keeper.Received += events =>
+        // screen's part goes to the UI thread. The first answer of each
+        // connection is what the PC downloaded while this Master wasn't
+        // listening (closed, or the PC not reachable yet, e.g. still waking
+        // up): the list and the badge get it, the corner doesn't. Told by the
+        // connection, not by the downloads' own times: a student PC's clock
+        // may be off.
+        keeper.Received += (events, firstAnswer) =>
         {
-            var live = Environment.TickCount64 - started > BacklogGrace.TotalMilliseconds;
+            var live = !firstAnswer;
             var added = _downloadDay.Add(machine.Name, events);
             if (added.Count > 0)
             {

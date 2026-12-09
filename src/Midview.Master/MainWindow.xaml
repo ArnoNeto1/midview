@@ -317,8 +317,8 @@
                                             <MenuItem Tag="uma" Header="Conversar (chat)..." local:DeviceActions.Action="Chat" Click="OnChatMachineClicked" />
                                             <MenuItem Header="Enviar arquivo..." local:DeviceActions.Action="SendFile" Click="OnFileMachineClicked" />
                                             <MenuItem Header="Recolher arquivos..." local:DeviceActions.Action="CollectFiles" Click="OnCollectMachineClicked" />
-                                            <!-- The day's list of the room's downloads ("Downloads da aula"), whatever the machines. -->
-                                            <MenuItem Header="Downloads..." Click="OnDownloadsMachineClicked" />
+                                            <!-- The day's list of the room's downloads ("Downloads da aula"); hidden when the menu acts on phones and tablets alone (OnMachineMenuOpening). -->
+                                            <MenuItem Uid="downloads" Header="Downloads..." Click="OnDownloadsMachineClicked" />
                                             <Separator />
                                             <!-- Filled with the saved items when opened (MainWindow.LaunchMenu.cs). -->
                                             <MenuItem local:DeviceActions.Action="OpenWebsite" Header="Abrir site" SubmenuOpened="OnWebsiteSubmenuOpened" PreviewKeyDown="OnWebsiteSubmenuKeyDown">

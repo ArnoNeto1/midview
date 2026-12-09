@@ -597,6 +597,11 @@ public partial class MainWindow : MidviewWindow
         {
             item.Header = FindPhonesMenuItem(targets.Select(target => target.Machine).ToList());
         }
+        // Phones and tablets tell of no downloads (DownloadWatchKeeper.AppliesTo).
+        foreach (var item in menu.Items.OfType<MenuItem>().Where(item => item.Uid == DownloadsUid))
+        {
+            item.Visibility = targets.All(target => target.Machine.IsPhone) ? Visibility.Collapsed : Visibility.Visible;
+        }
     }
 
     // Whether the item's click comes before or after this, it acts on the

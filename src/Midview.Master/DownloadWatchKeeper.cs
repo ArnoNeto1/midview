@@ -43,7 +43,13 @@ public sealed class DownloadWatchKeeper : IDisposable
     private readonly object _gate = new();
     private TcpClient? _connection;
 
-    public event Action<IReadOnlyList<DownloadEvent>>? Received;
+    // The batch, and whether it is the Agent's first answer on its
+    // connection: the events after the number the Master had, i.e. what the
+    // PC downloaded while this Master wasn't listening (MainWindow shows
+    // those in the list, not as notices). Every later batch on that
+    // connection happened as it was being held. An empty first answer is not
+    // raised, but still counts as the first.
+    public event Action<IReadOnlyList<DownloadEvent>, bool>? Received;
 
     public DownloadWatchKeeper(
         KnownMachine machine, string agentThumbprint, X509Certificate2 masterCertificate,
@@ -142,6 +148,7 @@ public sealed class DownloadWatchKeeper : IDisposable
             try
             {
                 var message = first;
+                var firstAnswer = true;
                 while (true)
                 {
                     if (message.Type == MessageType.DownloadEvents)
@@ -150,7 +157,8 @@ public sealed class DownloadWatchKeeper : IDisposable
                         {
                             return _retryInterval;
                         }
-                        Raise(batch);
+                        Raise(batch, firstAnswer);
+                        firstAnswer = false;
                     }
                     message = channel.Receive();
                 }
@@ -185,7 +193,7 @@ public sealed class DownloadWatchKeeper : IDisposable
         }
     }
 
-    private void Raise(IReadOnlyList<DownloadEvent> batch)
+    private void Raise(IReadOnlyList<DownloadEvent> batch, bool firstAnswer)
     {
         if (batch.Count == 0 || _stop.IsCancellationRequested)
         {
@@ -193,7 +201,7 @@ public sealed class DownloadWatchKeeper : IDisposable
         }
         try
         {
-            Received?.Invoke(batch);
+            Received?.Invoke(batch, firstAnswer);
         }
         catch
         {

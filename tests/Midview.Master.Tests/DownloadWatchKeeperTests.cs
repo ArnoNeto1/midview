@@ -51,7 +51,7 @@ public class DownloadWatchKeeperTests : IDisposable
         using var agent = new ScriptedAgent(_agentCertificate, _masterCertificate);
         using var keeper = NewKeeper(agent, () => 0);
         var batches = new System.Collections.Concurrent.BlockingCollection<IReadOnlyList<DownloadEvent>>();
-        keeper.Received += batches.Add;
+        keeper.Received += (batch, _) => batches.Add(batch);
 
         keeper.Start();
         using var channel = await agent.Accept().WaitAsync(Timeout);
@@ -65,6 +65,58 @@ public class DownloadWatchKeeperTests : IDisposable
         Assert.Equal(new long[] { 1, 2 }, first!.Select(e => e.Seq));
         Assert.Equal(new long[] { 3 }, second!.Select(e => e.Seq));
         Assert.Empty(batches);
+    }
+
+    // The first answer of each connection is what happened while nobody was
+    // listening (a backlog); later batches on it are news. A reconnect starts
+    // again with a first answer. An empty first answer still uses up "first".
+    [Fact]
+    public async Task FlagsTheFirstAnswerOfEachConnection()
+    {
+        using var agent = new ScriptedAgent(_agentCertificate, _masterCertificate);
+        long seen = 0;
+        using var keeper = NewKeeper(agent, () => seen);
+        var got = new System.Collections.Concurrent.BlockingCollection<(long[] Seqs, bool First)>();
+        keeper.Received += (batch, first) =>
+        {
+            seen = batch.Max(e => e.Seq);
+            got.Add((batch.Select(e => e.Seq).ToArray(), first));
+        };
+
+        keeper.Start();
+        using (var one = await agent.Accept().WaitAsync(Timeout))
+        {
+            await OnAThreadOfItsOwn(one.Receive).WaitAsync(Timeout);
+            one.Send(new Message(MessageType.DownloadEvents, DownloadEvents.Encode(new[] { Event(1), Event(2) })));
+            one.Send(new Message(MessageType.DownloadEvents, DownloadEvents.Encode(new[] { Event(3) })));
+            Assert.True(got.TryTake(out var a, Timeout));
+            Assert.True(got.TryTake(out var b, Timeout));
+            Assert.Equal(new long[] { 1, 2 }, a.Seqs);
+            Assert.True(a.First);
+            Assert.Equal(new long[] { 3 }, b.Seqs);
+            Assert.False(b.First);
+        } // the Agent's end goes away
+
+        using (var two = await agent.Accept().WaitAsync(Timeout))
+        {
+            await OnAThreadOfItsOwn(two.Receive).WaitAsync(Timeout);
+            two.Send(new Message(MessageType.DownloadEvents, DownloadEvents.Encode(new[] { Event(4) })));
+            two.Send(new Message(MessageType.DownloadEvents, DownloadEvents.Encode(new[] { Event(5) })));
+            Assert.True(got.TryTake(out var c, Timeout));
+            Assert.True(got.TryTake(out var d, Timeout));
+            Assert.Equal(new long[] { 4 }, c.Seqs);
+            Assert.True(c.First);
+            Assert.Equal(new long[] { 5 }, d.Seqs);
+            Assert.False(d.First);
+        }
+
+        using var three = await agent.Accept().WaitAsync(Timeout);
+        await OnAThreadOfItsOwn(three.Receive).WaitAsync(Timeout);
+        three.Send(new Message(MessageType.DownloadEvents, DownloadEvents.Encode(Array.Empty<DownloadEvent>())));
+        three.Send(new Message(MessageType.DownloadEvents, DownloadEvents.Encode(new[] { Event(6) })));
+        Assert.True(got.TryTake(out var e, Timeout));
+        Assert.Equal(new long[] { 6 }, e.Seqs);
+        Assert.False(e.First);
     }
 
     [Fact]
@@ -89,7 +141,7 @@ public class DownloadWatchKeeperTests : IDisposable
         long seen = 0;
         using var keeper = NewKeeper(agent, () => seen);
         var got = new System.Collections.Concurrent.BlockingCollection<IReadOnlyList<DownloadEvent>>();
-        keeper.Received += batch =>
+        keeper.Received += (batch, _) =>
         {
             seen = batch.Max(e => e.Seq);
             got.Add(batch);
