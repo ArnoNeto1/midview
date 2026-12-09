@@ -26,6 +26,10 @@ internal sealed class UsnVolume : IDisposable
     public SafeFileHandle Handle { get; }
     public ulong JournalId { get; set; }
     public long NextUsn { get; set; }
+    // The one read buffer of this volume, reused on every read.
+    public byte[] Buffer { get; } = new byte[UsnJournal.ReadBufferBytes];
+    // Why the last read jumped to the journal's end, for the log; null otherwise.
+    public string? Resynced { get; set; }
 
     public void Dispose() => Handle.Dispose();
 }
@@ -42,9 +46,11 @@ internal static class UsnJournal
     private const uint ReasonsOfADownload =
         ReasonNamedDataOverwrite | ReasonNamedDataExtend | ReasonRenameNewName | ReasonStreamChange;
 
+    private const int ErrorJournalEntryDeleted = 1181;
+
     private const uint AttributeDirectory = 0x10;
     private const int MaxZoneIdentifierBytes = 64 * 1024;
-    private const int ReadBufferBytes = 64 * 1024;
+    internal const int ReadBufferBytes = 64 * 1024;
 
     // A file closed after a stream was added or rewritten (the browser's
     // Zone.Identifier) or after it got its final name. The close record carries
@@ -84,24 +90,25 @@ internal static class UsnJournal
         var input = new ReadUsnJournalDataV0
         {
             StartUsn = volume.NextUsn,
-            ReasonMask = ReasonsOfADownload,
+            // CLOSE must be in the mask too, or close records never come back.
+            ReasonMask = ReasonsOfADownload | ReasonClose,
             ReturnOnlyOnClose = 1,
             UsnJournalID = volume.JournalId,
         };
-        var buffer = new byte[ReadBufferBytes];
+        var buffer = volume.Buffer;
         if (!DeviceIoControl(volume.Handle, FsctlReadUsnJournal, ref input, Marshal.SizeOf<ReadUsnJournalDataV0>(),
                 buffer, buffer.Length, out var returned, IntPtr.Zero))
         {
             var code = Marshal.GetLastWin32Error();
-            // Fell behind (entries deleted) or the journal was recreated: go on
-            // from its current end. Anything else: the journal is gone.
-            if (TryQuery(volume.Handle, out var data, out var error))
+            var queried = TryQuery(volume.Handle, out var data, out var error);
+            if (ShouldResync(code, volume.JournalId, queried ? data.UsnJournalID : null))
             {
+                volume.Resynced = $"error {code} ({new Win32Exception(code).Message}), journal {volume.JournalId:X} -> {data.UsnJournalID:X}";
                 volume.JournalId = data.UsnJournalID;
                 volume.NextUsn = data.NextUsn;
                 return new List<UsnRecord>();
             }
-            throw new IOException($"{new Win32Exception(code).Message}; {error}");
+            throw new IOException($"error {code} ({new Win32Exception(code).Message}){(queried ? "" : "; " + error)}");
         }
 
         var raw = Decode(buffer.AsSpan(0, returned), out var next);
@@ -119,6 +126,12 @@ internal static class UsnJournal
         result.Reverse();
         return result;
     }
+
+    // After a failed read: jump to the journal's current end only when we fell
+    // behind (entries deleted) or the journal was recreated (another ID). Any
+    // other error, or a journal that can't be queried, means it can't be read.
+    internal static bool ShouldResync(int error, ulong journalId, ulong? currentJournalId) =>
+        currentJournalId is { } current && (error == ErrorJournalEntryDeleted || current != journalId);
 
     internal readonly record struct RawRecord(long FileId, uint Reason, uint Attributes, string Name);
 

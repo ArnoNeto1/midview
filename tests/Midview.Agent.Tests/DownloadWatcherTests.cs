@@ -40,7 +40,18 @@ public class DownloadWatcherTests : IDisposable
         _watcher.Start();
     }
 
-    private void StartOnTheTempVolume() => StartOn(Path.GetPathRoot(_root)!);
+    private void StartOnTheTempVolume() => StartOn(ProfileVolume);
+
+    private string ProfileVolume => Path.GetPathRoot(_root)!;
+
+    // Every journal fails to open, as on a volume without one.
+    private void StartWithNoJournalOn(params string[] volumes)
+    {
+        _watcher = new DownloadWatcher(_log, () => ("aluno", Folders), volumes,
+            m => { lock (_warnings) _warnings.Add(m); },
+            (string volume, out string? error) => { error = "no journal"; return null; });
+        _watcher.Start();
+    }
 
     // Only events from this test's folder: on a real volume other files may come by.
     private List<DownloadEvent> Mine() =>
@@ -117,25 +128,46 @@ public class DownloadWatcherTests : IDisposable
     [Fact]
     public void FallbackWatcherLogsInTheProfileWhenTheJournalCantOpen()
     {
-        StartOn(@"NoSuchVolume:\");
+        StartWithNoJournalOn(ProfileVolume);
         Thread.Sleep(300);
         WriteDownload(Path.Combine(Downloads, "f.exe"));
 
         var ev = Assert.Single(WaitFor(1));
         Assert.Equal("f.exe", ev.FileName);
         Assert.Equal("s.test", ev.Site);
-        lock (_warnings) Assert.Single(_warnings, w => w.Contains("NoSuchVolume", StringComparison.Ordinal));
+        lock (_warnings) Assert.Single(_warnings, w => w.Contains(ProfileVolume, StringComparison.Ordinal));
     }
 
     [Fact]
     public void FallbackWatcherIgnoresAFileWithoutMark()
     {
-        StartOn(@"NoSuchVolume:\");
+        StartWithNoJournalOn(ProfileVolume);
         Thread.Sleep(300);
         File.WriteAllBytes(Path.Combine(Downloads, "plain.exe"), new byte[] { 1 });
 
         Assert.Empty(WaitFor(1, 2000));
     }
+
+    [Fact]
+    public void NoFallbackWhenOnlyAnotherVolumeHasNoJournal()
+    {
+        StartWithNoJournalOn(@"NoSuchVolume:\");
+        Thread.Sleep(300);
+        WriteDownload(Path.Combine(Downloads, "g.exe"));
+
+        Assert.Empty(WaitFor(1, 2000));
+        lock (_warnings) Assert.Single(_warnings, w => w.Contains("NoSuchVolume", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(1181, 5ul, 5ul, true)]    // fell behind: entries deleted
+    [InlineData(87, 5ul, 6ul, true)]      // journal recreated: another ID
+    [InlineData(87, 5ul, 5ul, false)]     // a wrong request: can't be read
+    [InlineData(1, 5ul, 5ul, false)]      // ERROR_INVALID_FUNCTION
+    [InlineData(5, 5ul, 5ul, false)]      // access denied
+    [InlineData(1181, 5ul, null, false)]  // the journal can't even be queried
+    public void AFailedReadSkipsAheadOnlyWhenBehindOrRecreated(int error, ulong id, ulong? current, bool expected) =>
+        Assert.Equal(expected, UsnJournal.ShouldResync(error, id, current));
 
     [Theory]
     [InlineData(UsnJournal.ReasonClose | UsnJournal.ReasonNamedDataExtend, true)]

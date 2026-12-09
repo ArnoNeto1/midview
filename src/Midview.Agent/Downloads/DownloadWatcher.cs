@@ -5,10 +5,14 @@ namespace Midview.Agent;
 // Notices files a browser brings from the internet, anywhere on the PC, and adds
 // them to the day's downloads. Reads each fixed NTFS volume's change journal from
 // where it was at Start (nothing from before); a volume whose journal can't be
-// read leaves the student's profile folder watched instead. One background
+// read leaves the student's profile folder watched instead, when the profile is
+// on that volume. One background
 // thread, the only one that adds to the log. Nothing while no student is logged on.
 public sealed class DownloadWatcher : IDisposable
 {
+    // Opens a volume's journal (UsnJournal.TryOpen); a test can make it fail.
+    internal delegate UsnVolume? VolumeOpener(string volume, out string? error);
+
     private static readonly TimeSpan Idle = TimeSpan.FromMilliseconds(500);
     // Fallback: a file is read once nothing has changed it for this long.
     private static readonly TimeSpan Settle = TimeSpan.FromMilliseconds(300);
@@ -18,11 +22,13 @@ public sealed class DownloadWatcher : IDisposable
     private readonly Func<(string User, StudentFolders Folders)?> _student;
     private readonly string[] _volumes;
     private readonly Action<string> _log;
+    private readonly VolumeOpener _openVolume;
     private readonly List<UsnVolume> _open = new();
+    // Volumes ("C:") whose journal can't be read: a profile on one is watched instead.
+    private readonly HashSet<string> _failed = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, DateTime> _pending = new(StringComparer.OrdinalIgnoreCase);
     private readonly ManualResetEventSlim _stop = new();
     private Thread? _thread;
-    private bool _useFallback;
     private FileSystemWatcher? _fallback;
     private string? _fallbackRoot;
     private DateTime _studentCheckedAt = DateTime.MinValue;
@@ -31,7 +37,15 @@ public sealed class DownloadWatcher : IDisposable
     public DownloadWatcher(
         DownloadLog downloads, Func<(string User, StudentFolders Folders)?> student,
         IEnumerable<string> volumes, Action<string> log)
+        : this(downloads, student, volumes, log, UsnJournal.TryOpen)
     {
+    }
+
+    internal DownloadWatcher(
+        DownloadLog downloads, Func<(string User, StudentFolders Folders)?> student,
+        IEnumerable<string> volumes, Action<string> log, VolumeOpener openVolume)
+    {
+        _openVolume = openVolume;
         _downloads = downloads;
         _student = student;
         _volumes = volumes.ToArray();
@@ -61,16 +75,16 @@ public sealed class DownloadWatcher : IDisposable
         if (_thread != null) return;
         foreach (var volume in _volumes)
         {
-            var open = UsnJournal.TryOpen(volume, out var error);
+            var open = _openVolume(volume, out var error);
             if (open != null)
             {
                 _open.Add(open);
                 continue;
             }
-            _log($"Download watcher: no change journal on {volume} ({error}); watching the student's profile instead");
-            _useFallback = true;
+            _log($"Download watcher: no change journal on {volume} ({error}); a student's profile there is watched instead");
+            _failed.Add(RootOf(volume));
         }
-        if (_useFallback) Guard(() => Retarget(CurrentStudent()));
+        if (_failed.Count > 0) Guard(() => Retarget(CurrentStudent()));
 
         _thread = new Thread(Run) { IsBackground = true, Name = "Download watcher" };
         _thread.Start();
@@ -134,23 +148,29 @@ public sealed class DownloadWatcher : IDisposable
             }
             catch (IOException e)
             {
-                _log($"Download watcher: the change journal of {volume.Root} stopped ({e.Message}); watching the student's profile instead");
+                _log($"Download watcher: the change journal of {volume.Root} stopped ({e.Message}); a student's profile there is watched instead");
                 _open.Remove(volume);
                 volume.Dispose();
-                _useFallback = true;
+                _failed.Add(RootOf(volume.Root));
                 _studentCheckedAt = DateTime.MinValue;
                 continue;
+            }
+            if (volume.Resynced is { } why)
+            {
+                _log($"Download watcher: skipped ahead in the change journal of {volume.Root}: {why}");
+                volume.Resynced = null;
             }
 
             foreach (var record in records)
             {
                 if (record.Path is null) continue;
                 if (Student() is not { } s) break;
-                Consider(record.Path, record.FileId, s);
+                // One bad file doesn't cost the rest of the batch.
+                Guard(() => Consider(record.Path, record.FileId, s));
             }
         }
 
-        if (_useFallback) FallbackPass(Student);
+        if (_failed.Count > 0) FallbackPass(Student);
         return more;
     }
 
@@ -169,15 +189,16 @@ public sealed class DownloadWatcher : IDisposable
             if (!_pending.TryRemove(new KeyValuePair<string, DateTime>(path, changedAt))) continue;
             if (!File.Exists(path) || student() is not { } s) continue;
             if (UsnJournal.FileIdOf(path) is not { } fileId) continue;
-            Consider(path, fileId, s);
+            Guard(() => Consider(path, fileId, s));
         }
     }
 
-    // Watches the student's profile folder, or nothing without a student.
+    // Watches the student's profile folder when its volume's journal can't be
+    // read; nothing without a student, or with the profile on a journal read fine.
     private void Retarget((string User, StudentFolders Folders)? student)
     {
         var profile = student is { } s ? Path.GetDirectoryName(s.Folders.Downloads.TrimEnd('\\')) : null;
-        if (profile != null && !Directory.Exists(profile)) profile = null;
+        if (profile != null && (!_failed.Contains(RootOf(profile)) || !Directory.Exists(profile))) profile = null;
         if (string.Equals(profile, _fallbackRoot, StringComparison.OrdinalIgnoreCase)) return;
 
         _fallback?.Dispose();
@@ -209,6 +230,8 @@ public sealed class DownloadWatcher : IDisposable
         if (colon > 0) path = path[..colon];
         _pending[path] = DateTime.UtcNow;
     }
+
+    private static string RootOf(string path) => (Path.GetPathRoot(path) ?? path).TrimEnd('\\');
 
     private void Consider(string path, long fileId, (string User, StudentFolders Folders) student)
     {
