@@ -69,6 +69,17 @@ public class GridViewFileTests : IDisposable
         Assert.False(GridViewFile.Load(GridViewPath).KeepPlacesOnline);
     }
 
+    [Fact]
+    public void DownloadAlerts_IsSaved_AndAllInAFileFromBefore()
+    {
+        var view = new GridView(300, OnlineOnly: false, Alerts: DownloadAlerts.ProgramsOnly);
+        GridViewFile.Save(GridViewPath, view);
+        Assert.Equal(DownloadAlerts.ProgramsOnly, GridViewFile.Load(GridViewPath).Alerts);
+
+        File.WriteAllText(GridViewPath, """{"TileWidth":300,"OnlineOnly":true}""");
+        Assert.Equal(DownloadAlerts.All, GridViewFile.Load(GridViewPath).Alerts);
+    }
+
     // What 0.0.22 saved, before "Visualizar todos" stayed on and the room.
     [Fact]
     public void AFileWithOnlyTheSizeAndFilter_HasTheRestOff()

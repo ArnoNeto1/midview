@@ -11,9 +11,14 @@ namespace Midview.Master;
 // KeepPlacesOnline: with the room organized, "Só online" leaves each tile at
 // its place, the machines switched off leaving their places empty, instead
 // of closing the tiles up (TileArrangement.ClosesUp; Máquinas da sala →
-// Avançado).
+// Avançado). Alerts: which downloads of the students the teacher is told of.
 public sealed record GridView(int TileWidth, bool OnlineOnly, bool FitAll = false, bool Arranged = false,
-    DeviceFilter Devices = DeviceFilter.All, bool KeepPlacesOnline = false);
+    DeviceFilter Devices = DeviceFilter.All, bool KeepPlacesOnline = false,
+    DownloadAlerts Alerts = DownloadAlerts.All);
+
+// "Avisar de downloads": which downloads raise the notice and the badge. The
+// list always shows everything (DownloadText.Alerts).
+public enum DownloadAlerts { All, ProgramsOnly, Off }
 
 public static class GridViewFile
 {
