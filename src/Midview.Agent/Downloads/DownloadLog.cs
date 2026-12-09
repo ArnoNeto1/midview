@@ -1,0 +1,132 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Midview.Protocol;
+
+namespace Midview.Agent;
+
+// The day's browser downloads, numbered. Keeps only today's events (at most MaxEvents)
+// on disk; the sequence number never goes back, across days or restarts.
+public sealed class DownloadLog
+{
+    public const int MaxEvents = 500;
+
+    private sealed class Entry
+    {
+        public long FileId { get; set; }
+        public string Day { get; set; } = "";
+        public string? HostUrl { get; set; }
+        public DownloadEvent Event { get; set; } = null!;
+    }
+
+    private sealed class State
+    {
+        public long LastSeq { get; set; }
+        public List<Entry> Entries { get; set; } = new();
+    }
+
+    private static readonly Regex LastSeqText = new("\"lastSeq\"\\s*:\\s*(\\d+)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private readonly string _path;
+    private readonly Func<DateTime> _localNow;
+    private readonly object _lock = new();
+    private State _state;
+
+    public event Action<DownloadEvent>? Added;
+
+    public DownloadLog(string path, Func<DateTime> localNow)
+    {
+        _path = path;
+        _localNow = localNow;
+        _state = Load();
+        lock (_lock) Prune();
+    }
+
+    // Returns the new event, or null when it was already logged (same file ID, or the
+    // same file copied again from the same source the same day).
+    public DownloadEvent? Add(DownloadCandidate c, long fileId, long size, string user)
+    {
+        DownloadEvent ev;
+        lock (_lock)
+        {
+            Prune();
+            var now = _localNow();
+            var day = DayOf(now);
+            foreach (var e in _state.Entries)
+            {
+                if (e.FileId == fileId) return null;
+                if (c.HostUrl != null && e.Day == day && e.HostUrl == c.HostUrl
+                    && e.Event.Size == size
+                    && string.Equals(e.Event.FileName, c.FileName, StringComparison.OrdinalIgnoreCase))
+                    return null;
+            }
+
+            ev = new DownloadEvent(++_state.LastSeq, c.FileName, c.Folder, c.FolderLabel, size,
+                c.Site, now.ToUniversalTime(), user);
+            _state.Entries.Add(new Entry { FileId = fileId, Day = day, HostUrl = c.HostUrl, Event = ev });
+            if (_state.Entries.Count > MaxEvents)
+                _state.Entries.RemoveRange(0, _state.Entries.Count - MaxEvents);
+            Save();
+        }
+        // Raised outside the lock so a subscriber may call Since.
+        Added?.Invoke(ev);
+        return ev;
+    }
+
+    public IReadOnlyList<DownloadEvent> Since(long lastSeen)
+    {
+        lock (_lock)
+        {
+            Prune();
+            return _state.Entries.Where(e => e.Event.Seq > lastSeen).Select(e => e.Event).ToList();
+        }
+    }
+
+    private static string DayOf(DateTime t) => t.ToString("yyyy-MM-dd");
+
+    private void Prune()
+    {
+        var day = DayOf(_localNow());
+        if (_state.Entries.RemoveAll(e => e.Day != day) > 0) Save();
+    }
+
+    private State Load()
+    {
+        string text;
+        try
+        {
+            if (!File.Exists(_path)) return new State();
+            text = File.ReadAllText(_path);
+        }
+        catch (IOException) { return new State(); }
+        catch (UnauthorizedAccessException) { return new State(); }
+
+        try
+        {
+            var s = JsonSerializer.Deserialize<State>(text);
+            if (s != null && s.Entries.All(e => e.Event != null)) return s;
+        }
+        catch (JsonException) { }
+
+        // Unreadable: start empty, but never hand out a number already used.
+        var m = LastSeqText.Match(text);
+        var floor = m.Success && long.TryParse(m.Groups[1].Value, out var v)
+            ? v
+            : DateTime.UtcNow.Ticks / 10_000_000;
+        return new State { LastSeq = floor };
+    }
+
+    // Temp file + move, so a crash never leaves a half-written log.
+    private void Save()
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(_path);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            var temp = _path + ".tmp";
+            File.WriteAllText(temp, JsonSerializer.Serialize(_state));
+            File.Move(temp, _path, overwrite: true);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+}
