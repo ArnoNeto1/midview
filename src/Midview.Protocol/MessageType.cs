@@ -503,4 +503,17 @@ public enum MessageType : byte
     // it is in reach. Answered with one CommandAck (CommandResult); an agent
     // from before this answers "Ainda não funciona em celular.".
     AddPhoneWifi = 112,
+
+    // Master -> Agent, on its own connection: "Avisar quando o aluno baixar"
+    // (a DownloadEvents.EncodeSince payload: the last event number the Master
+    // has). The Agent answers with DownloadEvents messages, first every event
+    // after that number, then each new one; the Master sends a Heartbeat every
+    // 3 seconds on that connection. An agent from before this answers
+    // CommandAck [0].
+    WatchDownloads = 113,
+
+    // Agent -> Master, on the WatchDownloads connection: a batch of
+    // DownloadEvents (DownloadEvents.Encode). An empty batch is the Agent's
+    // keep-alive, sent while nothing new happens.
+    DownloadEvents = 114,
 }
