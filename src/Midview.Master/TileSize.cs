@@ -142,7 +142,7 @@ public static class TileSize
 
     // No phone tile is narrower than this, so its name and status stay
     // readable at the smallest sizes.
-    public const int PhoneMinWidth = 72;
+    public const int PhoneMinWidth = 88;
 
     // A phone's tile stands up: as tall as a PC's tile at this width, and
     // 9:19.5 wide, but never narrower than PhoneMinWidth.

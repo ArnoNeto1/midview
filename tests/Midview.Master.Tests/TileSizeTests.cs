@@ -28,8 +28,8 @@ public class TileSizeTests
     [Fact]
     public void Phone_tile_is_never_narrower_than_the_floor()
     {
-        Assert.Equal(72, TileSize.PhoneMinWidth);
-        Assert.Equal(72, TileSize.PhoneWidthOf(TileSize.Smallest));
+        Assert.Equal(88, TileSize.PhoneMinWidth);
+        Assert.Equal(88, TileSize.PhoneWidthOf(TileSize.Smallest));
         // Above the floor the width is the plain 9:19.5 one.
         Assert.Equal((int)Math.Round(TileSize.HeightOf(640) * 9 / 19.5), TileSize.PhoneWidthOf(640));
         Assert.True(TileSize.PhoneWidthOf(640) > TileSize.PhoneMinWidth);
