@@ -40,7 +40,11 @@ public static class Rooms
     public static int CountIn(IEnumerable<KnownMachine> machines, string room) =>
         machines.Count(machine => InRoom(machine, room));
 
-    private static bool InRoom(KnownMachine machine, string room) => machine.Room is not null && Same(machine.Room, room);
+    private static bool InRoom(KnownMachine machine, string room) => SameRoom(machine.Room, room);
+
+    // The one rule for "is this machine in that room": a machine with no room is never in one.
+    internal static bool SameRoom(string? machineRoom, string? room) =>
+        machineRoom is not null && room is not null && Same(machineRoom, room);
 
     private static bool Same(string a, string b) =>
         string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);

@@ -6,9 +6,9 @@ using Xunit;
 
 public class GridFilterTests
 {
-    private static MachineTile Tile(TilePresence presence)
+    private static MachineTile Tile(TilePresence presence, string? room = null)
     {
-        var tile = new MachineTile(new KnownMachine("LAB", "192.0.2.1", "ANY", null));
+        var tile = new MachineTile(new KnownMachine("LAB", "192.0.2.1", "ANY", null, Room: room));
         if (presence == TilePresence.Online)
         {
             var image = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new byte[4], 4);
@@ -227,4 +227,55 @@ public class GridFilterTests
     [Fact]
     public void No_notice_when_the_device_filter_shows_something() =>
         Assert.Null(GridFilter.EmptyNotice(new[] { Tile(TilePresence.Online), PhoneTile() }, onlineOnly: false, DeviceFilter.Phones));
+
+    private static MachineTile RoomTile(TilePresence presence, string? room) => Tile(presence, room);
+
+    [Fact]
+    public void ARoomWithNoMachine_SaysHowToMoveSomeIn()
+    {
+        var tiles = new[] { RoomTile(TilePresence.Online, "Lab 1"), RoomTile(TilePresence.Online, null) };
+
+        var notice = GridFilter.EmptyNotice(tiles, onlineOnly: false, room: "Lab 2");
+
+        Assert.Equal(
+            "Nenhuma máquina na sala Lab 2. Em \"Todos\", clique com o botão direito numa máquina e escolha \"Mover para a sala\".",
+            notice);
+    }
+
+    [Fact]
+    public void ARoomWithMachines_NeedsNoNotice()
+    {
+        var tiles = new[] { RoomTile(TilePresence.Online, "Lab 1"), RoomTile(TilePresence.Online, null) };
+
+        Assert.Null(GridFilter.EmptyNotice(tiles, onlineOnly: false, room: " lab 1 "));
+        Assert.Null(GridFilter.EmptyNotice(tiles, onlineOnly: true, room: "Lab 1"));
+    }
+
+    [Fact]
+    public void ARoomWhoseMachinesAreAllOff_WithOnlyOnline_SaysSo()
+    {
+        var tiles = new[] { RoomTile(TilePresence.Offline, "Lab 1"), RoomTile(TilePresence.Online, null) };
+
+        var notice = GridFilter.EmptyNotice(tiles, onlineOnly: true, room: "Lab 1");
+
+        Assert.Equal("Nenhuma máquina online agora: todas estão desligadas ou sem resposta.", notice);
+    }
+
+    [Fact]
+    public void WithARoom_OnlyItsMachinesShow()
+    {
+        Assert.True(GridFilter.Shows(RoomTile(TilePresence.Online, "Lab 1"), onlineOnly: false, room: "lab 1"));
+        Assert.False(GridFilter.Shows(RoomTile(TilePresence.Online, "Lab 2"), onlineOnly: false, room: "Lab 1"));
+        Assert.False(GridFilter.Shows(RoomTile(TilePresence.Online, null), onlineOnly: false, room: "Lab 1"));
+        Assert.False(GridFilter.Shows(RoomTile(TilePresence.Offline, "Lab 1"), onlineOnly: true, room: "Lab 1"));
+    }
+
+    // The caller hands over the machines the grid has (hidden ones are not tiles): they never count.
+    [Fact]
+    public void AHiddenMachine_IsNotCountedInTheRoom()
+    {
+        var shown = new[] { new KnownMachine("A", "192.0.2.1", "ANY", null, Room: "Lab 1") };
+
+        Assert.Equal(1, Rooms.CountIn(shown, "Lab 1"));
+    }
 }

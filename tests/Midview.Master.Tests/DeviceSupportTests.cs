@@ -197,4 +197,49 @@ public class DeviceSupportTests
         Assert.True(DeviceSupport.IsEnabled(new[] { Phone("Cel 01"), Pc("PC 01") }, ToolbarAction.WipePhone));
         Assert.False(DeviceSupport.IsEnabled(new[] { Pc("PC 01") }, ToolbarAction.WipePhone));
     }
+
+    private static KnownMachine In(KnownMachine machine, string? room) => machine with { Room = room };
+
+    [Fact]
+    public void WithARoom_ShowsItsMachinesOfAnyKind_AndNoOthers()
+    {
+        Assert.True(DeviceSupport.Shows(In(Pc("A"), "Lab 1"), DeviceFilter.All, "Lab 1"));
+        Assert.True(DeviceSupport.Shows(In(Phone("P"), " lab 1 "), DeviceFilter.All, "Lab 1"));
+        Assert.False(DeviceSupport.Shows(In(Pc("B"), "Lab 2"), DeviceFilter.All, "Lab 1"));
+        Assert.False(DeviceSupport.Shows(Pc("C"), DeviceFilter.All, "Lab 1"));
+    }
+
+    [Fact]
+    public void WithARoom_TheDeviceFilterIsIgnored() =>
+        Assert.True(DeviceSupport.Shows(In(Pc("A"), "Lab 1"), DeviceFilter.Phones, "Lab 1"));
+
+    [Fact]
+    public void ToolbarReach_WithARoom_ReachesOnlyThatRoom()
+    {
+        var roster = new[] { In(Pc("A"), "Lab 1"), In(Phone("P"), "Lab 1"), In(Pc("B"), "Lab 2"), Pc("C") };
+
+        var reach = DeviceSupport.ToolbarReach(ToolbarAction.Message, roster, DeviceFilter.All, "Lab 1");
+
+        Assert.Equal(new[] { "A", "P" }, reach.Select(m => m.Name));
+    }
+
+    [Fact]
+    public void ToolbarReach_WithARoom_PhoneOnlyActionsKeepItsAndroidDevices()
+    {
+        var roster = new[] { In(Pc("A"), "Lab 1"), In(Phone("P"), "Lab 1"), In(Phone("Q"), "Lab 2") };
+
+        var reach = DeviceSupport.ToolbarReach(ToolbarAction.Optimize, roster, DeviceFilter.All, "Lab 1");
+
+        Assert.Equal(new[] { "P" }, reach.Select(m => m.Name));
+    }
+
+    [Fact]
+    public void ToolbarReach_OverItems_WithARoom_GoesByTheMachine()
+    {
+        var items = new[] { (Id: 1, M: In(Pc("A"), "Lab 1")), (Id: 2, M: Pc("B")) };
+
+        var reach = DeviceSupport.ToolbarReach(ToolbarAction.View, items, DeviceFilter.All, item => item.M, "Lab 1");
+
+        Assert.Equal(new[] { 1 }, reach.Select(item => item.Id));
+    }
 }

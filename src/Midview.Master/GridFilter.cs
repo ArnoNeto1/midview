@@ -16,10 +16,12 @@ public enum DeviceFilter
 public static class GridFilter
 {
     // A machine not heard from yet shows up as soon as it answers.
-    public static bool Shows(MachineTile tile, bool onlineOnly, DeviceFilter devices = DeviceFilter.All) =>
-        (!onlineOnly || tile.Presence == TilePresence.Online) && ShowsDevice(tile, devices);
+    // With a room chosen, only that room's machines show (the kind is ignored).
+    public static bool Shows(MachineTile tile, bool onlineOnly, DeviceFilter devices = DeviceFilter.All, string? room = null) =>
+        (!onlineOnly || tile.Presence == TilePresence.Online) && ShowsDevice(tile, devices, room);
 
-    private static bool ShowsDevice(MachineTile tile, DeviceFilter devices) => DeviceSupport.Shows(tile.Machine, devices);
+    private static bool ShowsDevice(MachineTile tile, DeviceFilter devices, string? room = null) =>
+        DeviceSupport.Shows(tile.Machine, devices, room);
 
     // "Celulares" with no phone in the class (or "Tablets" with no tablet):
     // the empty grid offers the big "Preparar celulares" ("Preparar tablets")
@@ -36,8 +38,12 @@ public static class GridFilter
     // Celulares (or Tablets) tells about getting the first phone (tablet).
     public static string? EmptyNotice(
         IReadOnlyCollection<MachineTile> tiles, bool onlineOnly, DeviceFilter devices = DeviceFilter.All,
-        PhoneSetupOffer phoneSetup = PhoneSetupOffer.Soon)
+        PhoneSetupOffer phoneSetup = PhoneSetupOffer.Soon, string? room = null)
     {
+        if (room is not null)
+        {
+            return RoomEmptyNotice(tiles, onlineOnly, room);
+        }
         if (OffersPhoneSetup(tiles, devices, phoneSetup == PhoneSetupOffer.Wizard))
         {
             return PhoneProvisioning.NoDeviceYet(DeviceSupport.AndroidKindOf(devices)!.Value, PhoneSetupOffer.Soon);
@@ -53,6 +59,26 @@ public static class GridFilter
                 : $"Nenhum computador nesta sala: só há {AndroidWords(tiles)}.";
         }
         return tiles.Any(tile => ShowsDevice(tile, devices) && tile.Presence == TilePresence.Connecting)
+            ? "Procurando as máquinas ligadas..."
+            : "Nenhuma máquina online agora: todas estão desligadas ou sem resposta.";
+    }
+
+    // A chosen room: nothing in it, or all of it off (with "Só online").
+    private static string? RoomEmptyNotice(IReadOnlyCollection<MachineTile> tiles, bool onlineOnly, string room)
+    {
+        if (tiles.Count == 0)
+        {
+            return null;
+        }
+        if (!tiles.Any(tile => ShowsDevice(tile, DeviceFilter.All, room)))
+        {
+            return $"Nenhuma máquina na sala {room}. Em \"Todos\", clique com o botão direito numa máquina e escolha \"Mover para a sala\".";
+        }
+        if (!onlineOnly || tiles.Any(tile => Shows(tile, onlineOnly, DeviceFilter.All, room)))
+        {
+            return null;
+        }
+        return tiles.Any(tile => ShowsDevice(tile, DeviceFilter.All, room) && tile.Presence == TilePresence.Connecting)
             ? "Procurando as máquinas ligadas..."
             : "Nenhuma máquina online agora: todas estão desligadas ou sem resposta.";
     }

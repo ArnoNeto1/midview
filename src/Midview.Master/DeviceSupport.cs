@@ -131,13 +131,17 @@ public static class DeviceSupport
     // Whether the "Telas" filter shows the machine: Todos every one,
     // Computadores the PCs, Celulares the phones, Tablets the tablets
     // (PhoneNumber.KindOf). The grid (GridFilter) and the toolbar's reach
-    // (ToolbarReach) go by it.
-    public static bool Shows(KnownMachine machine, DeviceFilter shown) => shown switch
-    {
-        DeviceFilter.Computers => !IsAndroid(machine),
-        DeviceFilter.Phones or DeviceFilter.Tablets => IsAndroidOf(machine, AndroidKindOf(shown)!.Value),
-        _ => true,
-    };
+    // (ToolbarReach) go by it. With a room chosen the kind is ignored: the
+    // machine shows when it is in that room.
+    public static bool Shows(KnownMachine machine, DeviceFilter shown, string? room = null) =>
+        room is not null
+            ? Rooms.SameRoom(machine.Room, room)
+            : shown switch
+            {
+                DeviceFilter.Computers => !IsAndroid(machine),
+                DeviceFilter.Phones or DeviceFilter.Tablets => IsAndroidOf(machine, AndroidKindOf(shown)!.Value),
+                _ => true,
+            };
 
     // Whom a toolbar button reaches: every machine the "Telas" filter shows,
     // whatever is selected in the grid (a student selected to look at is no
@@ -149,14 +153,15 @@ public static class DeviceSupport
     // action none of them can do is greyed (IsEnabled); the ones among them
     // that cannot do it are left out with a notice (LeftOutNotice).
     public static IReadOnlyList<KnownMachine> ToolbarReach(
-        ToolbarAction action, IReadOnlyList<KnownMachine> room, DeviceFilter shown) =>
-        ToolbarReach(action, room, shown, machine => machine);
+        ToolbarAction action, IReadOnlyList<KnownMachine> room, DeviceFilter shown, string? chosenRoom = null) =>
+        ToolbarReach(action, room, shown, machine => machine, chosenRoom);
 
     // The same rule over the grid's tiles (machineOf gives each one's machine).
     public static IReadOnlyList<T> ToolbarReach<T>(
-        ToolbarAction action, IReadOnlyList<T> room, DeviceFilter shown, Func<T, KnownMachine> machineOf)
+        ToolbarAction action, IReadOnlyList<T> room, DeviceFilter shown, Func<T, KnownMachine> machineOf,
+        string? chosenRoom = null)
     {
-        var seen = room.Where(item => Shows(machineOf(item), shown)).ToList();
+        var seen = room.Where(item => Shows(machineOf(item), shown, chosenRoom)).ToList();
         return IsPhoneOnly(action) ? seen.Where(item => IsAndroid(machineOf(item))).ToList() : seen;
     }
 
