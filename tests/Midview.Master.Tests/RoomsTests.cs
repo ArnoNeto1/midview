@@ -90,4 +90,70 @@ public class RoomsTests
         Assert.Equal("Mostra computadores, celulares e tablets; os botões valem para a sala toda.", RoomsText.TodosToolTip(anyRoom: false));
         Assert.Equal("Mostra computadores, celulares e tablets; os botões valem para todas as máquinas.", RoomsText.TodosToolTip(anyRoom: true));
     }
+
+    // The list of rooms is the file's plus any room a machine still names, so
+    // a lost or unreadable salas.json doesn't drop rooms that have machines.
+    [Fact]
+    public void Effective_adds_rooms_named_by_machines_keeping_the_files_spelling_first()
+    {
+        var result = Rooms.Effective(["Lab 1", "Vazia"], [M("A", "LAB 1"), M("BB", "Lab 2"), M("CCC", null), M("DDDD", "lab 2")]);
+
+        Assert.Equal(new[] { "Lab 1", "Vazia", "Lab 2" }, result);
+    }
+
+    [Fact]
+    public void Effective_with_the_file_lost_still_has_the_machines_rooms() =>
+        Assert.Equal(new[] { "Lab 2" }, Rooms.Effective([], [M("A", "Lab 2"), M("BB", " ")]));
+
+    [Fact]
+    public void Effective_drops_a_duplicate_in_the_file() =>
+        Assert.Equal(new[] { "Lab 1" }, Rooms.Effective(["Lab 1", "lab 1 "], []));
+
+    [Fact]
+    public void Renaming_to_another_rooms_name_is_refused() =>
+        Assert.Equal("Já existe uma sala com esse nome.", Rooms.RenameProblem("lab 2", from: "Lab 1", ["Lab 1", "Lab 2"]));
+
+    [Fact]
+    public void Renaming_a_room_only_in_case_is_allowed() =>
+        Assert.Null(Rooms.RenameProblem("LAB 1", from: "Lab 1", ["Lab 1", "Lab 2"]));
+
+    [Fact]
+    public void Renaming_to_blank_or_too_long_is_refused()
+    {
+        Assert.Equal("Escreva o nome da sala.", Rooms.RenameProblem("  ", from: "Lab 1", ["Lab 1"]));
+        Assert.Equal("O nome da sala pode ter até 40 letras.", Rooms.RenameProblem(new string('a', 41), from: "Lab 1", ["Lab 1"]));
+    }
+
+    [Fact]
+    public void RenamedIn_changes_that_name_in_place_and_RemovedFrom_drops_it()
+    {
+        Assert.Equal(new[] { "Lab 1", "Sala Nova", "Lab 3" }, Rooms.RenamedIn(["Lab 1", "Lab 2", "Lab 3"], "lab 2", " Sala Nova "));
+        Assert.Equal(new[] { "Lab 1", "Lab 3" }, Rooms.RemovedFrom(["Lab 1", "Lab 2", "Lab 3"], "LAB 2"));
+    }
+
+    [Fact]
+    public void Renaming_the_current_room_keeps_it_current_under_the_new_name()
+    {
+        Assert.Equal("Sala Nova", Rooms.AfterRename(current: "Lab 1", from: "lab 1", to: " Sala Nova "));
+        Assert.Equal("Lab 2", Rooms.AfterRename(current: "Lab 2", from: "Lab 1", to: "Sala Nova"));
+        Assert.Null(Rooms.AfterRename(current: null, from: "Lab 1", to: "Sala Nova"));
+    }
+
+    [Fact]
+    public void Deleting_the_current_room_goes_back_to_todos_and_its_machines_lose_the_room()
+    {
+        var roster = new[] { M("A", "Lab 1"), M("BB", "Lab 2") };
+
+        Assert.Null(Rooms.AfterDelete(current: "LAB 1", room: "Lab 1"));
+        Assert.Equal("Lab 2", Rooms.AfterDelete(current: "Lab 2", room: "Lab 1"));
+        Assert.Equal(new string?[] { null, "Lab 2" }, Rooms.Removed(roster, "Lab 1").Select(m => m.Room));
+    }
+
+    [Fact]
+    public void The_delete_question_says_the_machines_stay_without_a_room()
+    {
+        Assert.Equal("Apagar a sala Lab 1? As 3 máquinas dela ficam sem sala.", RoomsText.DeleteQuestion("Lab 1", 3));
+        Assert.Equal("Apagar a sala Lab 1? A máquina dela fica sem sala.", RoomsText.DeleteQuestion("Lab 1", 1));
+        Assert.Equal("Apagar a sala Lab 1? Ela não tem máquinas.", RoomsText.DeleteQuestion("Lab 1", 0));
+    }
 }

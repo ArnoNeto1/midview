@@ -25,7 +25,7 @@ public partial class MainWindow
     {
         var room = _tiles.Select(tile => tile.Machine).ToList();
         // Hidden machines are not tiles, so they stay out of each room's count.
-        var rooms = RoomsFile.Load(RoomsFile.DefaultPath).Select(name => (name, Rooms.CountIn(room, name))).ToList();
+        var rooms = RoomsWithCounts();
         var menu = ScreensMenu(
             _devices, DeviceSupport.HasAndroidOf(room, AndroidDeviceKind.Phone),
             DeviceSupport.HasAndroidOf(room, AndroidDeviceKind.Tablet), ShowDevices, PhoneProvisioning.Setup,

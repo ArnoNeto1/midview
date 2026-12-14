@@ -7,7 +7,8 @@ namespace Midview.Master;
 
 // Rooms ("salas", Rooms): "Telas" > "+ Nova sala..." names one, the tile
 // menu's "Mover para a sala" puts machines in it (or back to "Sem sala"),
-// and a machine paired while a room is chosen joins it (AddMachines).
+// a machine paired while a room is chosen joins it (AddMachines), and
+// Máquinas da sala > Avançado > Salas renames or deletes one.
 public partial class MainWindow
 {
     internal const string MoveToRoomUid = "mover-sala";
@@ -15,7 +16,7 @@ public partial class MainWindow
     // "+ Nova sala...": saved in the list of rooms, then chosen in "Telas".
     private void NewRoom()
     {
-        var existing = RoomsFile.Load(RoomsFile.DefaultPath);
+        var existing = EffectiveRooms();
         var window = new NewRoomWindow(existing) { Owner = this };
         if (window.ShowDialog() != true || window.RoomName is not { } name)
         {
@@ -40,7 +41,7 @@ public partial class MainWindow
         {
             return;
         }
-        FillMoveToRoom(item, RoomsFile.Load(RoomsFile.DefaultPath), MachinesOf(tile), room => MoveToRoom(tile, room));
+        FillMoveToRoom(item, EffectiveRooms(), MachinesOf(tile), room => MoveToRoom(tile, room));
     }
 
     // One item per room, checked when every machine the menu acts on is in
@@ -79,20 +80,7 @@ public partial class MainWindow
         {
             return;
         }
-        var roster = _tiles.Select(each => each.Machine).ToList();
-        var moved = Rooms.MovedTo(roster, names, room);
-        for (var i = 0; i < roster.Count; i++)
-        {
-            if (moved[i] != roster[i])
-            {
-                _tiles[i].PlaceInRoom(moved[i].Room);
-            }
-        }
-
-        // A room chosen in "Telas" may now show more or fewer of them.
-        _shownTiles.Refresh();
-        UpdateEmptyHint();
-        PublishRoster(); // the copies other parts keep, and the buttons
+        ChangeRooms(roster => Rooms.MovedTo(roster, names, room));
         try
         {
             SaveRoster();
@@ -101,6 +89,104 @@ public partial class MainWindow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             ShowWarning($"Mudou de sala, mas a lista não pôde ser gravada em disco: {ErrorText.Describe(ex)}");
+        }
+    }
+
+    // The rooms there are: salas.json's plus any a machine (hidden or not)
+    // still names (Rooms.Effective).
+    private IReadOnlyList<string> EffectiveRooms() =>
+        Rooms.Effective(RoomsFile.Load(RoomsFile.DefaultPath), _tiles.Select(tile => tile.Machine).Concat(_hiddenMachines));
+
+    // Each room with its number of machines; hidden ones are not tiles, so
+    // they stay out of the count, as in "Telas".
+    private IReadOnlyList<(string Name, int Count)> RoomsWithCounts()
+    {
+        var shown = _tiles.Select(tile => tile.Machine).ToList();
+        return EffectiveRooms().Select(name => (name, Rooms.CountIn(shown, name))).ToList();
+    }
+
+    // The machines' rooms changed by change, the hidden ones too. Their tiles
+    // stay (screen, lock and poller): only their room changes. The caller
+    // saves the list (SaveRoster) once.
+    private void ChangeRooms(Func<IReadOnlyList<KnownMachine>, IReadOnlyList<KnownMachine>> change)
+    {
+        var roster = _tiles.Select(each => each.Machine).ToList();
+        var changed = change(roster);
+        for (var i = 0; i < roster.Count; i++)
+        {
+            if (changed[i] != roster[i])
+            {
+                _tiles[i].PlaceInRoom(changed[i].Room);
+            }
+        }
+        var hidden = change(_hiddenMachines.ToList());
+        _hiddenMachines.Clear();
+        _hiddenMachines.AddRange(hidden);
+
+        // A room chosen in "Telas" may now show more or fewer of them.
+        _shownTiles.Refresh();
+        UpdateEmptyHint();
+        PublishRoster(); // the copies other parts keep, and the buttons
+    }
+
+    // "Renomear...": the problem with the name, or null once renamed in the
+    // list of rooms and on its machines; chosen in "Telas", it stays chosen.
+    private string? RenameRoom(string from, string to)
+    {
+        var rooms = EffectiveRooms();
+        if (Rooms.RenameProblem(to, from, rooms) is { } problem)
+        {
+            return problem;
+        }
+        to = to.Trim();
+        try
+        {
+            RoomsFile.Save(RoomsFile.DefaultPath, Rooms.RenamedIn(rooms, from, to));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return $"A sala não pôde ser renomeada: {ErrorText.Describe(ex)}";
+        }
+        ChangeRooms(roster => Rooms.Renamed(roster, from, to));
+        if (Rooms.SameRoom(_room, from))
+        {
+            ShowRoom(Rooms.AfterRename(_room, from, to));
+        }
+        SaveRoomsRoster($"A sala {from} agora se chama {to}.");
+        return null;
+    }
+
+    // "Apagar": out of the list of rooms; its machines stay, without a room.
+    // Chosen in "Telas", the grid goes back to Todos.
+    private void DeleteRoom(string room)
+    {
+        try
+        {
+            RoomsFile.Save(RoomsFile.DefaultPath, Rooms.RemovedFrom(EffectiveRooms(), room));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ShowWarning($"A sala {room} não pôde ser apagada: {ErrorText.Describe(ex)}");
+            return;
+        }
+        ChangeRooms(roster => Rooms.Removed(roster, room));
+        if (Rooms.SameRoom(_room, room))
+        {
+            ShowRoom(Rooms.AfterDelete(_room, room));
+        }
+        SaveRoomsRoster($"A sala {room} foi apagada; as máquinas dela ficaram sem sala.");
+    }
+
+    private void SaveRoomsRoster(string done)
+    {
+        try
+        {
+            SaveRoster();
+            StatusTextBlock.Text = done;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ShowWarning($"A sala mudou, mas a lista não pôde ser gravada em disco: {ErrorText.Describe(ex)}");
         }
     }
 }

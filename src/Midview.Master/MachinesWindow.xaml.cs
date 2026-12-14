@@ -45,12 +45,14 @@ public partial class MachinesWindow : MidviewWindow
         Action<KnownMachine> addPaired, Func<IReadOnlyList<FoundMachine>, Task<int>> refreshAddresses, Action openAdvanced,
         Action openGiveAccess, Action openJoinClass, Action<AndroidDeviceKind> openPhoneUpdate,
         Action<AndroidDeviceKind, bool> openPreparePhones, DeviceRoomCallbacks roomDevices,
-        MachinesWindow.RoomPlacesSetting? roomPlaces = null, MachinesWindow.DownloadAlertsSetting? downloadAlerts = null)
+        MachinesWindow.RoomPlacesSetting? roomPlaces = null, MachinesWindow.DownloadAlertsSetting? downloadAlerts = null,
+        MachinesWindow.RoomsSetting? rooms = null)
     {
         InitializeComponent();
         ShowPinToolbar();
         ShowRoomPlaces(roomPlaces);
         ShowDownloadAlerts(downloadAlerts);
+        ShowRoomsCard(rooms);
         _roster = roster;
         _roomDevices = roomDevices;
         ShowPhoneSetup(PreparePhoneSpan, PhoneProvisioning.Setup, OpenCableSteps);

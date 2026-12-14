@@ -29,6 +29,44 @@ public static class Rooms
         return null;
     }
 
+    // Why a room can't be renamed to "to", or null if it can: its own name
+    // (in another case, say) is not a duplicate.
+    public static string? RenameProblem(string to, string from, IReadOnlyList<string> existing) =>
+        Problem(to, existing.Where(room => !Same(room, from)).ToList());
+
+    // The rooms there are: the file's names, then any room a machine still
+    // names that the file lacks (a lost or unreadable salas.json then loses
+    // only empty rooms). The same name in another case is one room, spelled
+    // as it came first.
+    public static IReadOnlyList<string> Effective(IReadOnlyList<string> fromFile, IEnumerable<KnownMachine> machines)
+    {
+        var rooms = new List<string>();
+        foreach (var name in fromFile.Concat(machines.Select(machine => machine.Room)))
+        {
+            if (!string.IsNullOrWhiteSpace(name) && !rooms.Any(room => Same(room, name)))
+            {
+                rooms.Add(name.Trim());
+            }
+        }
+        return rooms;
+    }
+
+    // The list of rooms with "from" named "to", in the same place.
+    public static IReadOnlyList<string> RenamedIn(IReadOnlyList<string> rooms, string from, string to) =>
+        rooms.Select(room => Same(room, from) ? to.Trim() : room).ToList();
+
+    public static IReadOnlyList<string> RemovedFrom(IReadOnlyList<string> rooms, string room) =>
+        rooms.Where(each => !Same(each, room)).ToList();
+
+    // The room chosen in "Telas" after a rename: the renamed one stays
+    // chosen under its new name.
+    public static string? AfterRename(string? current, string from, string to) =>
+        SameRoom(current, from) ? to.Trim() : current;
+
+    // After a delete: the deleted one chosen goes back to Todos (null).
+    public static string? AfterDelete(string? current, string room) =>
+        SameRoom(current, room) ? null : current;
+
     // The roster with the machines of room "from" moved to room "to".
     public static IReadOnlyList<KnownMachine> Renamed(IReadOnlyList<KnownMachine> roster, string from, string to) =>
         roster.Select(machine => InRoom(machine, from) ? machine with { Room = to.Trim() } : machine).ToList();
@@ -80,6 +118,19 @@ public static class RoomsText
         (1, _) => $"{names[0]} foi para a sala {room}.",
         (_, null) => $"{names.Count} máquinas ficaram sem sala.",
         _ => $"{names.Count} máquinas foram para a sala {room}.",
+    };
+
+    // "Salas" card (Máquinas da sala > Avançado).
+    public const string CardHint =
+        "Escolha a sala em Telas. Apagar uma sala não tira as máquinas do Midview: elas ficam sem sala.";
+
+    public const string NoRooms = "Nenhuma sala criada. Crie uma em Telas › + Nova sala.";
+
+    public static string DeleteQuestion(string room, int count) => count switch
+    {
+        0 => $"Apagar a sala {room}? Ela não tem máquinas.",
+        1 => $"Apagar a sala {room}? A máquina dela fica sem sala.",
+        _ => $"Apagar a sala {room}? As {count} máquinas dela ficam sem sala.",
     };
 
     // "Todos" in "Telas": with rooms, "a sala toda" would read as one of them.

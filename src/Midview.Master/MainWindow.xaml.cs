@@ -105,7 +105,9 @@ public partial class MainWindow : MidviewWindow
         ((INotifyCollectionChanged)_shownTiles).CollectionChanged += OnShownTilesChanged;
         _selection = new GridSelection<MachineTile>(new ShownTiles(_shownTiles));
         _dpiScale = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        var gridView = GridViewFile.Load(GridViewFile.DefaultPath).InRoomsOf(RoomsFile.Load(RoomsFile.DefaultPath));
+        var roster = LoadRoster();
+        var gridView = GridViewFile.Load(GridViewFile.DefaultPath)
+            .InRoomsOf(Rooms.Effective(RoomsFile.Load(RoomsFile.DefaultPath), roster));
         LoadTileLayout(gridView);
         _onlineOnly = gridView.OnlineOnly;
         _keepPlacesOnline = gridView.KeepPlacesOnline;
@@ -120,7 +122,7 @@ public partial class MainWindow : MidviewWindow
         _classSync = StartClassFolder();
         StartClassHome();
 
-        foreach (var machine in LoadRoster())
+        foreach (var machine in roster)
         {
             if (machine.Hidden)
             {
@@ -1651,7 +1653,8 @@ public partial class MainWindow : MidviewWindow
                     devices => _ringing.AllRinging(devices, DateTime.Now),
                     CanWipe),
                 new MachinesWindow.RoomPlacesSetting(() => KeepPlacesOnline, keep => KeepPlacesOnline = keep),
-                new MachinesWindow.DownloadAlertsSetting(() => DownloadAlerts, alerts => DownloadAlerts = alerts)) { Owner = this };
+                new MachinesWindow.DownloadAlertsSetting(() => DownloadAlerts, alerts => DownloadAlerts = alerts),
+                new MachinesWindow.RoomsSetting(RoomsWithCounts, RenameRoom, DeleteRoom)) { Owner = this };
             window.Closed += (_, _) => _machinesWindow = null;
             _machinesWindow = window;
             OwnedWindow.ReturnToOwnerWhenClosed(window);

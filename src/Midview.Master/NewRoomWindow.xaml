@@ -6,7 +6,7 @@
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
         FocusManager.FocusedElement="{Binding ElementName=NameTextBox}">
     <StackPanel Margin="24,22,24,20">
-        <local:DialogHeader Icon="&#xE80F;" Heading="Nova sala" Accent="{StaticResource ConfigurarBrush}"
+        <local:DialogHeader x:Name="RoomHeader" Icon="&#xE80F;" Heading="Nova sala" Accent="{StaticResource ConfigurarBrush}"
                 Content="Para pôr máquinas nela, em &quot;Todos&quot; clique com o botão direito numa máquina e escolha &quot;Mover para a sala&quot;." />
         <TextBlock Text="Nome da sala" Margin="0,16,0,6" />
         <TextBox x:Name="NameTextBox" Padding="6,4" MaxLength="60" />
@@ -14,7 +14,7 @@
         <TextBlock x:Name="ErrorTextBlock" Margin="0,8,0,0" Style="{StaticResource ErrorText}" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
             <Button Content="Cancelar" IsCancel="True" Padding="16,5" MinWidth="80" Margin="0,0,8,0" />
-            <Button Content="Criar" Click="OnCreateClicked" IsDefault="True" Style="{StaticResource PrimaryButton}" Padding="16,5" MinWidth="80" />
+            <Button x:Name="AcceptButton" Content="Criar" Click="OnCreateClicked" IsDefault="True" Style="{StaticResource PrimaryButton}" Padding="16,5" MinWidth="80" />
         </StackPanel>
     </StackPanel>
 </local:MidviewWindow>
