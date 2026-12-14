@@ -105,6 +105,10 @@ public partial class MainWindow
         return EffectiveRooms().Select(name => (name, Rooms.CountIn(shown, name))).ToList();
     }
 
+    // For the delete question: hidden machines in the room lose it too.
+    private int MachinesInRoom(string room) =>
+        Rooms.CountIn(_tiles.Select(tile => tile.Machine).Concat(_hiddenMachines), room);
+
     // The machines' rooms changed by change, the hidden ones too. Their tiles
     // stay (screen, lock and poller): only their room changes. The caller
     // saves the list (SaveRoster) once.
@@ -147,10 +151,17 @@ public partial class MainWindow
         {
             return $"A sala não pôde ser renomeada: {ErrorText.Describe(ex)}";
         }
-        ChangeRooms(roster => Rooms.Renamed(roster, from, to));
-        if (Rooms.SameRoom(_room, from))
+        // The chosen room is renamed before the grid refreshes, so the
+        // refresh already uses the new name and the selection is kept.
+        var renamedChosen = Rooms.SameRoom(_room, from);
+        if (renamedChosen)
         {
-            ShowRoom(Rooms.AfterRename(_room, from, to));
+            _room = Rooms.AfterRename(_room, from, to);
+        }
+        ChangeRooms(roster => Rooms.Renamed(roster, from, to));
+        if (renamedChosen)
+        {
+            ShowChosenScreens();
         }
         SaveRoomsRoster($"A sala {from} agora se chama {to}.");
         return null;
@@ -169,10 +180,18 @@ public partial class MainWindow
             ShowWarning($"A sala {room} não pôde ser apagada: {ErrorText.Describe(ex)}");
             return;
         }
-        ChangeRooms(roster => Rooms.Removed(roster, room));
-        if (Rooms.SameRoom(_room, room))
+        // Chosen room deleted: back to Todos before the grid refreshes, so
+        // the selection is not pruned by an empty grid in between.
+        var deletedChosen = Rooms.SameRoom(_room, room);
+        if (deletedChosen)
         {
-            ShowRoom(Rooms.AfterDelete(_room, room));
+            _room = Rooms.AfterDelete(_room, room);
+            _devices = DeviceFilter.All;
+        }
+        ChangeRooms(roster => Rooms.Removed(roster, room));
+        if (deletedChosen)
+        {
+            ShowChosenScreens();
         }
         SaveRoomsRoster($"A sala {room} foi apagada; as máquinas dela ficaram sem sala.");
     }

@@ -1654,7 +1654,7 @@ public partial class MainWindow : MidviewWindow
                     CanWipe),
                 new MachinesWindow.RoomPlacesSetting(() => KeepPlacesOnline, keep => KeepPlacesOnline = keep),
                 new MachinesWindow.DownloadAlertsSetting(() => DownloadAlerts, alerts => DownloadAlerts = alerts),
-                new MachinesWindow.RoomsSetting(RoomsWithCounts, RenameRoom, DeleteRoom)) { Owner = this };
+                new MachinesWindow.RoomsSetting(RoomsWithCounts, RenameRoom, DeleteRoom, MachinesInRoom)) { Owner = this };
             window.Closed += (_, _) => _machinesWindow = null;
             _machinesWindow = window;
             OwnedWindow.ReturnToOwnerWhenClosed(window);

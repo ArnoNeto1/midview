@@ -57,6 +57,11 @@ public class KnownMachineTests
             new KnownMachine("Aluno-1", "192.168.0.21", "S2", "AGENT").KeepingRoomOf(Learned with { Room = "Lab 1" }).Room);
 
     [Fact]
-    public void KeepingRoomOf_AnotherHost_DoesNotKeepIt() =>
-        Assert.Null(new KnownMachine("Aluno-1", "192.168.0.99", "S2", "AGENT").KeepingRoomOf(Learned with { Room = "Lab 1" }).Room);
+    public void KeepingRoomOf_AnotherHost_KeepsTheRoomToo() =>
+        Assert.Equal("Lab 1", new KnownMachine("Aluno-1", "192.168.0.99", "S2", "AGENT").KeepingRoomOf(Learned with { Room = "Lab 1" }).Room);
+
+    [Fact]
+    public void KeepingRoomOf_AnEntryWithARoom_KeepsItsOwn() =>
+        Assert.Equal("Lab 2",
+            (new KnownMachine("Aluno-1", "192.168.0.21", "S2", "AGENT") with { Room = "Lab 2" }).KeepingRoomOf(Learned with { Room = "Lab 1" }).Room);
 }

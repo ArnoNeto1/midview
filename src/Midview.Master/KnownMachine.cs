@@ -42,12 +42,10 @@ public sealed record KnownMachine(
             : this;
 
     // For the entry edited by hand or paired again, which can't say what
-    // room it is in: it stays in its room, as long as the entry still
-    // points to the same host.
+    // room it is in: it stays in its room even if its address changed (the
+    // caller already recognized it by Agent or by name).
     public KnownMachine KeepingRoomOf(KnownMachine previous) =>
-        Room is null && string.Equals(HostAddress, previous.HostAddress, StringComparison.OrdinalIgnoreCase)
-            ? this with { Room = previous.Room }
-            : this;
+        Room is null ? this with { Room = previous.Room } : this;
 
     // The same roster entry, whether or not its MAC address was learned in
     // the meantime.

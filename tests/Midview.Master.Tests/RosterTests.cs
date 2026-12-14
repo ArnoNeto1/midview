@@ -23,6 +23,25 @@ public class RosterTests
     }
 
     [Fact]
+    public void TheSameAgent_AtAnotherAddress_KeepsItsRoom()
+    {
+        var roster = new[] { Machine("Aluno-2", "10.0.0.2", X) with { Room = "Lab 1" } };
+
+        var placed = Roster.Place(roster, Machine("Aluno-2", "10.0.0.77", X));
+
+        Assert.True(placed.Replaces);
+        Assert.Equal("Lab 1", placed.Machine.Room);
+    }
+
+    [Fact]
+    public void TheSameName_AtAnotherAddress_KeepsItsRoom()
+    {
+        var roster = new[] { Machine("Aluno-2", "10.0.0.2", X) with { Room = "Lab 1" } };
+
+        Assert.Equal("Lab 1", Roster.Place(roster, Machine("Aluno-2", "10.0.0.77", Y)).Machine.Room);
+    }
+
+    [Fact]
     public void TheSameAgent_ReplacesItsEntry_EvenUnderAnotherName()
     {
         var roster = new[] { Machine("Aluno-2", "10.0.0.2", X), Machine("Aluno-10", "10.0.0.10", Y) };

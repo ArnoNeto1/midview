@@ -11,7 +11,8 @@ public partial class MachinesWindow
 {
     // Rename returns why the name can't be used, or null once renamed.
     public sealed record RoomsSetting(
-        Func<IReadOnlyList<(string Name, int Count)>> List, Func<string, string, string?> Rename, Action<string> Delete);
+        Func<IReadOnlyList<(string Name, int Count)>> List, Func<string, string, string?> Rename, Action<string> Delete,
+        Func<string, int> CountAll);
 
     private RoomsSetting? _rooms;
 
@@ -89,7 +90,8 @@ public partial class MachinesWindow
         {
             return;
         }
-        var count = rooms.List().FirstOrDefault(each => Rooms.SameRoom(each.Name, room)).Count;
+        // Hidden machines count too: deleting also clears their room.
+        var count = rooms.CountAll(room);
         if (!QuestionWindow.Ask(this, new QuestionContent(
                 "Apagar a sala", MidviewMessage.IconFor(MessageBoxImage.Warning), "Apagar a sala", "Apagar", "Cancelar",
                 Body: RoomsText.DeleteQuestion(room, count), NoIsDefault: true, Buttons: QuestionButtons.YesFirstDanger)))
