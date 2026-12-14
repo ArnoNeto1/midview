@@ -132,14 +132,17 @@ public static class DeviceSupport
     // Computadores the PCs, Celulares the phones, Tablets the tablets
     // (PhoneNumber.KindOf). The grid (GridFilter) and the toolbar's reach
     // (ToolbarReach) go by it. With a room chosen the kind is ignored: the
-    // machine shows when it is in that room.
+    // machine shows when it is in that room. Computadores, Celulares and
+    // Tablets are the lab's own: a machine moved to a room ("Mover para a
+    // sala") leaves them and shows under its room (and in Todos).
     public static bool Shows(KnownMachine machine, DeviceFilter shown, string? room = null) =>
         room is not null
             ? Rooms.SameRoom(machine.Room, room)
             : shown switch
             {
-                DeviceFilter.Computers => !IsAndroid(machine),
-                DeviceFilter.Phones or DeviceFilter.Tablets => IsAndroidOf(machine, AndroidKindOf(shown)!.Value),
+                DeviceFilter.Computers => machine.Room is null && !IsAndroid(machine),
+                DeviceFilter.Phones or DeviceFilter.Tablets =>
+                    machine.Room is null && IsAndroidOf(machine, AndroidKindOf(shown)!.Value),
                 _ => true,
             };
 

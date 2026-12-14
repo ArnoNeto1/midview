@@ -213,6 +213,29 @@ public class DeviceSupportTests
     public void WithARoom_TheDeviceFilterIsIgnored() =>
         Assert.True(DeviceSupport.Shows(In(Pc("A"), "Lab 1"), DeviceFilter.Phones, "Lab 1"));
 
+    [Theory]
+    [InlineData(DeviceFilter.Computers)]
+    [InlineData(DeviceFilter.Phones)]
+    [InlineData(DeviceFilter.Tablets)]
+    public void AMachineMovedToARoom_LeavesTheKindFilters(DeviceFilter shown)
+    {
+        var machine = shown == DeviceFilter.Computers ? Pc("A") : shown == DeviceFilter.Phones ? Phone("Cel 01") : Phone("Tablet 01");
+
+        Assert.True(DeviceSupport.Shows(machine, shown));
+        Assert.False(DeviceSupport.Shows(In(machine, "Notebooks"), shown));
+        Assert.True(DeviceSupport.Shows(In(machine, "Notebooks"), DeviceFilter.All));
+    }
+
+    [Fact]
+    public void ToolbarReach_OfComputadores_LeavesOutTheRooms()
+    {
+        var roster = new[] { Pc("A"), In(Pc("B"), "Notebooks"), Phone("P") };
+
+        var reach = DeviceSupport.ToolbarReach(ToolbarAction.Message, roster, DeviceFilter.Computers);
+
+        Assert.Equal(new[] { "A" }, reach.Select(m => m.Name));
+    }
+
     [Fact]
     public void ToolbarReach_WithARoom_ReachesOnlyThatRoom()
     {
