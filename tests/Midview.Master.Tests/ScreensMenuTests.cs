@@ -246,6 +246,7 @@ public class ScreensMenuTests
 
             Assert.Equal(new[] { "Todos", "Computadores", "Celulares", "Tablets", "-", "+ Nova sala...", "Escondidas (0)" }, Headers(menu));
             Assert.True(Item(menu, "Todos").IsChecked);
+            Assert.Equal(RoomsText.TodosToolTip(anyRoom: false), Item(menu, "Todos").ToolTip);
         });
     }
 
@@ -265,6 +266,7 @@ public class ScreensMenuTests
             Assert.True(Item(menu, "Todos").IsChecked);
             Assert.False(Item(menu, "Laboratório 1 (31)").IsChecked);
             Assert.True(Item(menu, "Laboratório 1 (31)").IsCheckable);
+            Assert.Equal(RoomsText.TodosToolTip(anyRoom: true), Item(menu, "Todos").ToolTip);
         });
     }
 

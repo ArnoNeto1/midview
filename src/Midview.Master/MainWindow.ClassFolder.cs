@@ -92,7 +92,7 @@ public partial class MainWindow
         var roomHasPhones = _roster.Any(machine => machine.IsPhone);
         if (_roster.Count > 0 && DeviceSupport.Only(ToolbarReach(ToolbarAction.ClassFolder), ToolbarAction.ClassFolder).Count < _roster.Count)
         {
-            ShowNotice(ClassFolderText.WholeRoom(roomHasPhones));
+            ShowNotice(ClassFolderText.WholeRoom(roomHasPhones, roomChosen: _room is not null));
         }
         ShowOnce("pasta-da-turma", Array.Empty<KnownMachine>(), () =>
         {

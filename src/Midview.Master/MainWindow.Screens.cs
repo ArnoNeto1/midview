@@ -79,7 +79,7 @@ public partial class MainWindow
             return item;
         }
 
-        Choice("Todos", DeviceFilter.All, "Mostra computadores, celulares e tablets; os botões valem para a sala toda.");
+        Choice("Todos", DeviceFilter.All, RoomsText.TodosToolTip(anyRoom: rooms is { Count: > 0 }));
         if (rooms is { Count: > 0 })
         {
             foreach (var (name, count) in rooms.OrderBy(room => room.Name, StringComparer.CurrentCultureIgnoreCase))

@@ -1480,7 +1480,7 @@ public partial class MainWindow : MidviewWindow
         }
         if (everyone.Count > 0 && DeviceSupport.Only(ToolbarReach(ToolbarAction.Schedule), ToolbarAction.Schedule).Count < everyone.Count)
         {
-            ShowNotice("O agendamento vale para todas as máquinas da sala.");
+            ShowNotice(RoomsText.ScheduleForEveryone(roomChosen: _room is not null));
         }
         ShowOnce("agendar", Array.Empty<KnownMachine>(), () => new ScheduleWindow(
             () => _tiles.Select(tile => tile.Machine).Where(machine => DeviceSupport.Supports(machine.Kind, ToolbarAction.Schedule)).ToList(),

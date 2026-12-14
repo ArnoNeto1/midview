@@ -69,4 +69,25 @@ public class RoomsTests
             if (Directory.Exists(dir)) Directory.Delete(dir, true);
         }
     }
+
+    // Agendar and Pasta da turma stay one for every room: with a room chosen
+    // in "Telas", "da sala" would read as that room, so the notices say so.
+    [Fact]
+    public void Whole_class_notices_name_every_room_while_one_is_chosen()
+    {
+        Assert.Equal("O agendamento vale para todas as máquinas da sala.", RoomsText.ScheduleForEveryone(roomChosen: false));
+        Assert.Equal("O agendamento vale para as máquinas de todas as salas.", RoomsText.ScheduleForEveryone(roomChosen: true));
+        Assert.Equal("A pasta da turma vale para todos os computadores de todas as salas.",
+            ClassFolderText.WholeRoom(phones: false, roomChosen: true));
+        Assert.Equal("A pasta da turma vale para todos os computadores e celulares de todas as salas.",
+            ClassFolderText.WholeRoom(phones: true, roomChosen: true));
+        Assert.Equal("A pasta da turma vale para todos os computadores da sala.", ClassFolderText.WholeRoom(phones: false, roomChosen: false));
+    }
+
+    [Fact]
+    public void The_todos_tool_tip_says_every_machine_once_rooms_exist()
+    {
+        Assert.Equal("Mostra computadores, celulares e tablets; os botões valem para a sala toda.", RoomsText.TodosToolTip(anyRoom: false));
+        Assert.Equal("Mostra computadores, celulares e tablets; os botões valem para todas as máquinas.", RoomsText.TodosToolTip(anyRoom: true));
+    }
 }

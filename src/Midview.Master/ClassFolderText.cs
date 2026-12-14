@@ -158,9 +158,11 @@ public static partial class ClassFolderText
     private static string Everywhere(bool phones) => phones ? "todos os computadores e celulares" : "todos os PCs";
 
     // Said when a selection or the "Telas" filter leaves some of the room out:
-    // a lesson is the whole room's.
-    public static string WholeRoom(bool phones) =>
-        $"A pasta da turma vale para todos os computadores{(phones ? " e celulares" : string.Empty)} da sala.";
+    // a lesson is the whole room's. roomChosen: a room ("sala", Rooms) is
+    // chosen in "Telas", so "da sala" would read as that one: every room is named.
+    public static string WholeRoom(bool phones, bool roomChosen = false) =>
+        $"A pasta da turma vale para todos os computadores{(phones ? " e celulares" : string.Empty)}"
+        + (roomChosen ? " de todas as salas." : " da sala.");
 
     // --- What each PC answered ---
 

@@ -50,6 +50,20 @@ public static class Rooms
         string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
 }
 
+// Texts that change once rooms exist. Agendar and Pasta da turma stay one
+// for every room: with a room chosen in "Telas", "da sala" would read as it.
+public static class RoomsText
+{
+    public static string ScheduleForEveryone(bool roomChosen) => roomChosen
+        ? "O agendamento vale para as máquinas de todas as salas."
+        : "O agendamento vale para todas as máquinas da sala.";
+
+    // "Todos" in "Telas": with rooms, "a sala toda" would read as one of them.
+    public static string TodosToolTip(bool anyRoom) => anyRoom
+        ? "Mostra computadores, celulares e tablets; os botões valem para todas as máquinas."
+        : "Mostra computadores, celulares e tablets; os botões valem para a sala toda.";
+}
+
 // The list of rooms, kept apart from the machines so a room with none in it
 // can exist. Missing or unreadable is an empty list.
 public static class RoomsFile
