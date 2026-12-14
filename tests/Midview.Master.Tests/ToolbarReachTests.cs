@@ -147,6 +147,18 @@ public class ToolbarReachTests
         Assert.Equal("Só nos tablets (2).", DeviceSupport.ReachNotice(DeviceFilter.Tablets, reached: 2, room: 11));
     }
 
+    // A room chosen in "Telas": the status bar names it while machines are left out.
+    [Fact]
+    public void The_reach_notice_names_the_chosen_room()
+    {
+        Assert.Equal("Só na sala Laboratório 2 (24).",
+            DeviceSupport.ReachNotice(DeviceFilter.All, reached: 24, room: 55, chosenRoom: "Laboratório 2"));
+        Assert.Null(DeviceSupport.ReachNotice(DeviceFilter.All, reached: 24, room: 24, chosenRoom: "Laboratório 2"));
+        Assert.Null(DeviceSupport.ReachNotice(DeviceFilter.All, reached: 0, room: 24, chosenRoom: "Laboratório 2"));
+        Assert.Equal("Nenhuma máquina na sala Laboratório 2 para desligar.",
+            DeviceSupport.NoneReachedText(DeviceFilter.All, "desligar", chosenRoom: "Laboratório 2"));
+    }
+
     [Fact]
     public void A_button_with_nothing_to_reach_says_which_kind_is_missing()
     {

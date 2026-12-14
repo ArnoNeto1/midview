@@ -12,9 +12,18 @@ namespace Midview.Master;
 // its place, the machines switched off leaving their places empty, instead
 // of closing the tiles up (TileArrangement.ClosesUp; Máquinas da sala →
 // Avançado). Alerts: which downloads of the students the teacher is told of.
+// Room: the room chosen in "Telas" (null: none, the grid shows Devices).
 public sealed record GridView(int TileWidth, bool OnlineOnly, bool FitAll = false, bool Arranged = false,
     DeviceFilter Devices = DeviceFilter.All, bool KeepPlacesOnline = false,
-    DownloadAlerts Alerts = DownloadAlerts.All);
+    DownloadAlerts Alerts = DownloadAlerts.All, string? Room = null)
+{
+    // The saved room only while it is still in the list of rooms (written as
+    // the list writes it): one deleted since opens on Todos.
+    public GridView InRoomsOf(IReadOnlyList<string> rooms) =>
+        Room is null ? this
+        : rooms.FirstOrDefault(name => Rooms.SameRoom(name, Room)) is { } known ? this with { Room = known, Devices = DeviceFilter.All }
+        : this with { Room = null, Devices = DeviceFilter.All };
+}
 
 // "Avisar de downloads": which downloads raise the notice and the badge. The
 // list always shows everything (DownloadText.Alerts).

@@ -84,6 +84,9 @@ public partial class MainWindow : MidviewWindow
     private bool _keepPlacesOnline;
     // "Todos / Computadores / Celulares" (GridFilter), kept the same way.
     private DeviceFilter _devices;
+    // The room chosen in "Telas" (Rooms), null with none: it forces _devices
+    // to Todos and narrows the grid and the toolbar to its machines.
+    private string? _room;
     private readonly ListCollectionView _shownTiles;
 
     public MainWindow()
@@ -94,7 +97,7 @@ public partial class MainWindow : MidviewWindow
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         MachinesItemsControl.ItemsSource = _tiles;
         _shownTiles = (ListCollectionView)CollectionViewSource.GetDefaultView(_tiles);
-        _shownTiles.Filter = item => GridFilter.Shows((MachineTile)item, _onlineOnly, _devices);
+        _shownTiles.Filter = item => GridFilter.Shows((MachineTile)item, _onlineOnly, _devices, _room);
         // By name, whatever order the list has them in (TileOrder).
         _shownTiles.CustomSort = TileOrder.Instance;
         _shownTiles.IsLiveFiltering = true;
@@ -102,13 +105,14 @@ public partial class MainWindow : MidviewWindow
         ((INotifyCollectionChanged)_shownTiles).CollectionChanged += OnShownTilesChanged;
         _selection = new GridSelection<MachineTile>(new ShownTiles(_shownTiles));
         _dpiScale = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        var gridView = GridViewFile.Load(GridViewFile.DefaultPath);
+        var gridView = GridViewFile.Load(GridViewFile.DefaultPath).InRoomsOf(RoomsFile.Load(RoomsFile.DefaultPath));
         LoadTileLayout(gridView);
         _onlineOnly = gridView.OnlineOnly;
         _keepPlacesOnline = gridView.KeepPlacesOnline;
         _downloadAlerts = gridView.Alerts;
         OnlineOnlyButton.IsChecked = _onlineOnly;
         _devices = gridView.Devices;
+        _room = gridView.Room;
         ShowScreensBadge();
         _powerSchedule = LoadPowerSchedule();
         _appBlockPolicy = LoadAppBlockPolicy();
@@ -255,7 +259,7 @@ public partial class MainWindow : MidviewWindow
         _selectionBeforeMenu is { } before ? before.Items.Where(_tiles.Contains).ToList() : _selection.Selected;
 
     private string? ReachNotice() =>
-        DeviceSupport.ReachNotice(_devices, ToolbarTiles(ToolbarAction.ScreenLock).Count, _tiles.Count);
+        DeviceSupport.ReachNotice(_devices, ToolbarTiles(ToolbarAction.ScreenLock).Count, _tiles.Count, _room);
 
     // Greys the toolbar buttons that do not work on the machines they would
     // reach (ToolbarReach: every machine the "Telas" filter shows), and words the screen-lock button for them. A room, or a
@@ -366,7 +370,22 @@ public partial class MainWindow : MidviewWindow
     // before stays locked, shown or not.
     private void ShowDevices(DeviceFilter devices)
     {
+        _room = null;
         _devices = devices;
+        ShowChosenScreens();
+    }
+
+    // A room chosen in "Telas" (or null, Todos): only its machines shown and
+    // reached; a device kind doesn't combine with it.
+    private void ShowRoom(string? room)
+    {
+        _room = room;
+        _devices = DeviceFilter.All;
+        ShowChosenScreens();
+    }
+
+    private void ShowChosenScreens()
+    {
         ShowScreensBadge();
         _shownTiles.Refresh();
         UpdateEmptyHint();
@@ -1191,7 +1210,7 @@ public partial class MainWindow : MidviewWindow
     // The machines a toolbar button acts on (DeviceSupport.ToolbarReach):
     // every machine the "Telas" filter shows, whatever is selected.
     private IReadOnlyList<MachineTile> ToolbarTiles(ToolbarAction action) =>
-        DeviceSupport.ToolbarReach(action, _tiles, _devices, tile => tile.Machine);
+        DeviceSupport.ToolbarReach(action, _tiles, _devices, tile => tile.Machine, _room);
 
     private IReadOnlyList<KnownMachine> ToolbarReach(ToolbarAction action) =>
         ToolbarTiles(action).Select(tile => tile.Machine).ToList();
@@ -1209,7 +1228,7 @@ public partial class MainWindow : MidviewWindow
         var reach = ToolbarTiles(action);
         if (reach.Count == 0)
         {
-            StatusTextBlock.Text = DeviceSupport.NoneReachedText(_devices, forWhat);
+            StatusTextBlock.Text = DeviceSupport.NoneReachedText(_devices, forWhat, _room);
             return null;
         }
         return reach;
@@ -1924,7 +1943,7 @@ public partial class MainWindow : MidviewWindow
     {
         var offersPhones = GridFilter.OffersPhoneSetup(_tiles, _devices, PhoneProvisioning.WizardReady);
         EmptyRosterPanel.Visibility = _tiles.Count == 0 && !offersPhones ? Visibility.Visible : Visibility.Collapsed;
-        var notice = GridFilter.EmptyNotice(_tiles, _onlineOnly, _devices, PhoneProvisioning.Setup);
+        var notice = GridFilter.EmptyNotice(_tiles, _onlineOnly, _devices, PhoneProvisioning.Setup, _room);
         NoneShownText.Text = notice ?? string.Empty;
         NoneShownPanel.Visibility = notice is null ? Visibility.Collapsed : Visibility.Visible;
         PreparePhonesButton.Visibility = offersPhones ? Visibility.Visible : Visibility.Collapsed;

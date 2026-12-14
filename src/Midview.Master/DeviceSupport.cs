@@ -168,12 +168,17 @@ public static class DeviceSupport
     // Said in the status bar when the toolbar does not reach the whole room:
     // while the "Telas" filter leaves machines out ("Só nos celulares (3).").
     // Null when it reaches every machine of the room, with Todos, and when
-    // the filter shows nothing (the grid says so).
-    public static string? ReachNotice(DeviceFilter shown, int reached, int room)
+    // the filter shows nothing (the grid says so). chosenRoom: the room
+    // chosen in "Telas" ("Só na sala Laboratório 2 (24).").
+    public static string? ReachNotice(DeviceFilter shown, int reached, int room, string? chosenRoom = null)
     {
         if (reached == 0 || reached == room)
         {
             return null;
+        }
+        if (chosenRoom is not null)
+        {
+            return $"Só na sala {chosenRoom} ({reached}).";
         }
         return shown switch
         {
@@ -187,7 +192,8 @@ public static class DeviceSupport
     // Said when a toolbar button finds none of the machines it would reach:
     // the "Telas" filter shows no machine of its kind ("Nenhum celular na
     // lista da sala para desligar."). forWhat: what the button does.
-    public static string NoneReachedText(DeviceFilter shown, string forWhat) => shown switch
+    public static string NoneReachedText(DeviceFilter shown, string forWhat, string? chosenRoom = null) =>
+        chosenRoom is not null ? $"Nenhuma máquina na sala {chosenRoom} para {forWhat}." : shown switch
     {
         DeviceFilter.Phones => $"Nenhum celular na lista da sala para {forWhat}.",
         DeviceFilter.Tablets => $"Nenhum tablet na lista da sala para {forWhat}.",

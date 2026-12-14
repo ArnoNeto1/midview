@@ -233,4 +233,81 @@ public class ScreensMenuTests
             Assert.Equal(new[] { "Mostrar NOTE-PROF" }, hidden.Items.OfType<MenuItem>().Select(item => (string)item.Header));
         });
     }
+
+    // Rooms ("salas"): with none created the filters are as before, and
+    // "+ Nova sala..." sits above "Escondidas" to create the first one.
+    [Fact]
+    public void With_no_room_the_filters_are_as_before()
+    {
+        InSta(() =>
+        {
+            var menu = MainWindow.ScreensMenu(DeviceFilter.All, hasPhones: true, hasTablets: true, _ => { },
+                rooms: Array.Empty<(string, int)>(), currentRoom: null, showRoom: _ => { }, newRoom: () => { });
+
+            Assert.Equal(new[] { "Todos", "Computadores", "Celulares", "Tablets", "-", "+ Nova sala...", "Escondidas (0)" }, Headers(menu));
+            Assert.True(Item(menu, "Todos").IsChecked);
+        });
+    }
+
+    [Fact]
+    public void The_rooms_come_after_todos_by_name_with_their_counts()
+    {
+        InSta(() =>
+        {
+            var menu = MainWindow.ScreensMenu(DeviceFilter.All, hasPhones: true, hasTablets: true, _ => { },
+                rooms: new[] { ("Laboratório 2", 24), ("Laboratório 1", 31) }, currentRoom: null, showRoom: _ => { }, newRoom: () => { });
+
+            Assert.Equal(new[]
+            {
+                "Todos", "Laboratório 1 (31)", "Laboratório 2 (24)", "-", "Computadores", "Celulares", "Tablets", "-",
+                "+ Nova sala...", "Escondidas (0)",
+            }, Headers(menu));
+            Assert.True(Item(menu, "Todos").IsChecked);
+            Assert.False(Item(menu, "Laboratório 1 (31)").IsChecked);
+            Assert.True(Item(menu, "Laboratório 1 (31)").IsCheckable);
+        });
+    }
+
+    [Fact]
+    public void The_current_room_is_checked_and_todos_is_not()
+    {
+        InSta(() =>
+        {
+            var menu = MainWindow.ScreensMenu(DeviceFilter.All, hasPhones: true, hasTablets: true, _ => { },
+                rooms: new[] { ("Laboratório 1", 31), ("Laboratório 2", 24) }, currentRoom: "Laboratório 2",
+                showRoom: _ => { }, newRoom: () => { });
+
+            Assert.False(Item(menu, "Todos").IsChecked);
+            Assert.False(Item(menu, "Laboratório 1 (31)").IsChecked);
+            Assert.True(Item(menu, "Laboratório 2 (24)").IsChecked);
+            Assert.False(Item(menu, "Computadores").IsChecked);
+        });
+    }
+
+    [Fact]
+    public void Choosing_a_room_shows_it_and_nova_sala_asks_for_one()
+    {
+        InSta(() =>
+        {
+            var shown = new List<string>();
+            var asked = 0;
+            var menu = MainWindow.ScreensMenu(DeviceFilter.All, hasPhones: true, hasTablets: true, _ => { },
+                rooms: new[] { ("Laboratório 1", 31), ("Laboratório 2", 24) }, currentRoom: null,
+                showRoom: shown.Add, newRoom: () => asked++);
+
+            Item(menu, "Laboratório 2 (24)").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Item(menu, "Laboratório 1 (31)").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Item(menu, "+ Nova sala...").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+
+            Assert.Equal(new[] { "Laboratório 2", "Laboratório 1" }, shown);
+            Assert.Equal(1, asked);
+        });
+    }
+
+    [Fact]
+    public void The_tool_tip_names_the_chosen_room()
+    {
+        Assert.Equal("Mostrando só a sala Laboratório 1: os botões valem só para ela. Escolha aqui as telas que aparecem.",
+            MainWindow.ScreensToolTip(DeviceFilter.All, "Laboratório 1"));
+    }
 }

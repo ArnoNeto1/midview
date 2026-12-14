@@ -126,4 +126,38 @@ public class GridViewFileTests : IDisposable
 
         Assert.Equal(DeviceFilter.Phones, GridViewFile.Load(GridViewPath).Devices);
     }
+
+    // The room chosen in "Telas" is remembered; a file from before rooms has none.
+    [Fact]
+    public void The_chosen_room_is_remembered()
+    {
+        var view = new GridView(300, OnlineOnly: false, Room: "Laboratório 1");
+        GridViewFile.Save(GridViewPath, view);
+
+        Assert.Equal(view, GridViewFile.Load(GridViewPath));
+    }
+
+    [Fact]
+    public void Old_grid_view_file_has_no_room()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(GridViewPath, """{"TileWidth":300,"OnlineOnly":false,"Devices":0,"KeepPlacesOnline":false,"Alerts":0}""");
+
+        Assert.Null(GridViewFile.Load(GridViewPath).Room);
+    }
+
+    // A saved room deleted since (another run, or the file edited) opens on Todos;
+    // one still there is kept with the name as the list of rooms writes it.
+    [Theory]
+    [InlineData("Laboratório 2", "Laboratório 2")]
+    [InlineData("laboratório 2", "Laboratório 2")]
+    [InlineData("Sala apagada", null)]
+    [InlineData(null, null)]
+    public void A_saved_room_is_kept_only_while_it_exists(string? saved, string? expected)
+    {
+        var view = new GridView(300, OnlineOnly: false, Room: saved).InRoomsOf(new[] { "Laboratório 1", "Laboratório 2" });
+
+        Assert.Equal(expected, view.Room);
+        Assert.Equal(DeviceFilter.All, view.Devices);
+    }
 }

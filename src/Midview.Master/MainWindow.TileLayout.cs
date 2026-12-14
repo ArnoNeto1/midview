@@ -208,7 +208,7 @@ public partial class MainWindow
         try
         {
             GridViewFile.Save(GridViewFile.DefaultPath,
-                new GridView(_tileWidth, _onlineOnly, _fitAll, _arranged, _devices, _keepPlacesOnline, _downloadAlerts));
+                new GridView(_tileWidth, _onlineOnly, _fitAll, _arranged, _devices, _keepPlacesOnline, _downloadAlerts, _room));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
