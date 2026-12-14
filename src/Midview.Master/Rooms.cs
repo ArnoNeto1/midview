@@ -37,6 +37,21 @@ public static class Rooms
     public static IReadOnlyList<KnownMachine> Removed(IReadOnlyList<KnownMachine> roster, string room) =>
         roster.Select(machine => InRoom(machine, room) ? machine with { Room = null } : machine).ToList();
 
+    // The roster with the named machines (the same name is the same machine)
+    // put in the room, or back to "sem sala" with null; the rest as they were.
+    internal static IReadOnlyList<KnownMachine> MovedTo(
+        IReadOnlyList<KnownMachine> roster, IReadOnlyCollection<string> names, string? room)
+    {
+        var moving = new HashSet<string>(names, StringComparer.OrdinalIgnoreCase);
+        var to = room?.Trim();
+        return roster.Select(machine => moving.Contains(machine.Name) ? machine with { Room = to } : machine).ToList();
+    }
+
+    // A machine just paired while a room is chosen in "Telas" joins that
+    // room, unless it already says which room it is in.
+    internal static KnownMachine ForNewMachine(KnownMachine machine, string? currentRoom) =>
+        machine.Room is null && currentRoom is not null ? machine with { Room = currentRoom } : machine;
+
     public static int CountIn(IEnumerable<KnownMachine> machines, string room) =>
         machines.Count(machine => InRoom(machine, room));
 
@@ -57,6 +72,15 @@ public static class RoomsText
     public static string ScheduleForEveryone(bool roomChosen) => roomChosen
         ? "O agendamento vale para as máquinas de todas as salas."
         : "O agendamento vale para todas as máquinas da sala.";
+
+    // Said in the status bar after "Mover para a sala" (room null: "Sem sala").
+    public static string Moved(IReadOnlyList<string> names, string? room) => (names.Count, room) switch
+    {
+        (1, null) => $"{names[0]} ficou sem sala.",
+        (1, _) => $"{names[0]} foi para a sala {room}.",
+        (_, null) => $"{names.Count} máquinas ficaram sem sala.",
+        _ => $"{names.Count} máquinas foram para a sala {room}.",
+    };
 
     // "Todos" in "Telas": with rooms, "a sala toda" would read as one of them.
     public static string TodosToolTip(bool anyRoom) => anyRoom

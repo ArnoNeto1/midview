@@ -340,6 +340,8 @@
                                             <!-- All the selected ones, like the actions above (MainWindow.HiddenMachines.cs). -->
                                             <MenuItem Header="Esconder da sala" Click="OnHideMachineClicked"
                                                       ToolTip="Tira a máquina da grade e de todos os botões, sem desparear. Use para um notebook que um professor levou. Volta em Telas &gt; Escondidas." />
+                                            <!-- One item per room, then "Sem sala"; filled and shown only when a room exists (MainWindow.Rooms.cs). -->
+                                            <MenuItem Uid="mover-sala" Header="Mover para a sala" Visibility="Collapsed" />
                                             <MenuItem Tag="uma" Header="Remover da lista da sala" Click="OnRemoveMachineClicked" />
                                         </ContextMenu>
                                     </Button.ContextMenu>

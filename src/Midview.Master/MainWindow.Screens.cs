@@ -26,11 +26,10 @@ public partial class MainWindow
         var room = _tiles.Select(tile => tile.Machine).ToList();
         // Hidden machines are not tiles, so they stay out of each room's count.
         var rooms = RoomsFile.Load(RoomsFile.DefaultPath).Select(name => (name, Rooms.CountIn(room, name))).ToList();
-        // "+ Nova sala...": the naming window comes with the rooms' own actions.
         var menu = ScreensMenu(
             _devices, DeviceSupport.HasAndroidOf(room, AndroidDeviceKind.Phone),
             DeviceSupport.HasAndroidOf(room, AndroidDeviceKind.Tablet), ShowDevices, PhoneProvisioning.Setup,
-            _hiddenMachines.ToList(), ShowHiddenMachines, rooms, _room, ShowRoom, () => { });
+            _hiddenMachines.ToList(), ShowHiddenMachines, rooms, _room, ShowRoom, NewRoom);
         menu.PlacementTarget = (UIElement)sender;
         menu.Placement = PlacementMode.Bottom;
         menu.IsOpen = true;

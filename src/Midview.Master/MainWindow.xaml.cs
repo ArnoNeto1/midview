@@ -621,6 +621,7 @@ public partial class MainWindow : MidviewWindow
         {
             item.Visibility = targets.All(target => target.Machine.IsPhone) ? Visibility.Collapsed : Visibility.Visible;
         }
+        FillMoveToRoomItem(menu, tile);
     }
 
     // Whether the item's click comes before or after this, it acts on the
@@ -1760,7 +1761,9 @@ public partial class MainWindow : MidviewWindow
             {
                 RemoveTileAt(placed.Index);
             }
-            InsertTile(placed.Index, placed.Machine);
+            // A new machine joins the room chosen in "Telas"; one paired
+            // again stays where it was (Roster.Place keeps its room).
+            InsertTile(placed.Index, placed.Replaces ? placed.Machine : Rooms.ForNewMachine(placed.Machine, _room));
         }
         UpdateEmptyHint();
         SaveRoster();

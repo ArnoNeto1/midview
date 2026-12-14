@@ -43,6 +43,10 @@ public sealed class MachineTile : INotifyPropertyChanged
     // Nothing on the tile shows it, and nothing the poller uses changes.
     public void RememberMacAddress(string macAddress) => Machine = Machine with { MacAddress = macAddress };
 
+    // "Mover para a sala": the same tile (its screen, lock and poller stay),
+    // in another room. The grid's filter is refreshed by MainWindow.
+    public void PlaceInRoom(string? room) => Machine = Machine with { Room = room };
+
     public ImageSource? Thumbnail
     {
         get => _thumbnail;
