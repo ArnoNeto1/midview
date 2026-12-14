@@ -206,4 +206,14 @@ public class RosterTests
         Assert.True(Roster.Changes(roster, Roster.Place(roster, Machine("Aluno-3", "10.0.0.3", Y))));
         Assert.True(Roster.Changes(Array.Empty<KnownMachine>(), Roster.Place(Array.Empty<KnownMachine>(), Machine("Aluno-3", "10.0.0.3", Y))));
     }
+
+    [Fact]
+    public void ThePairedAgainMachine_KeepsItsRoom()
+    {
+        var roster = new[] { Machine("Aluno-2", "10.0.0.2", X) with { Room = "Lab 1" } };
+
+        var placed = Roster.Place(roster, Machine("Aluno-2", "10.0.0.2", X));
+
+        Assert.Equal("Lab 1", placed.Machine.Room);
+    }
 }

@@ -50,4 +50,13 @@ public class KnownMachineTests
         Assert.False(Learned.IsSameEntryAs(saved with { HostAddress = "192.168.0.99" }));
         Assert.False(Learned.IsSameEntryAs(null));
     }
+
+    [Fact]
+    public void KeepingRoomOf_TheSameHost_KeepsTheRoom() =>
+        Assert.Equal("Lab 1",
+            new KnownMachine("Aluno-1", "192.168.0.21", "S2", "AGENT").KeepingRoomOf(Learned with { Room = "Lab 1" }).Room);
+
+    [Fact]
+    public void KeepingRoomOf_AnotherHost_DoesNotKeepIt() =>
+        Assert.Null(new KnownMachine("Aluno-1", "192.168.0.99", "S2", "AGENT").KeepingRoomOf(Learned with { Room = "Lab 1" }).Room);
 }

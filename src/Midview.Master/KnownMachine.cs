@@ -13,10 +13,13 @@ namespace Midview.Master;
 // took away): still paired and saved, but out of sight and out of every
 // button's reach until "Telas" > "Escondidas" shows it again. Written only
 // when true, so the file of a room with none hidden stays as it was.
+// Room: the name of the room ("sala") the teacher put it in; null is "sem
+// sala". Written only when set, so a list from before rooms is unchanged.
 public sealed record KnownMachine(
     string Name, string HostAddress, string SessionThumbprint, string? AgentThumbprint, string? MacAddress = null,
     DeviceKind Kind = DeviceKind.Windows,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Hidden = false)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Hidden = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] string? Room = null)
 {
     // An Android phone, not a Windows PC. Not saved: it follows from Kind.
     [JsonIgnore]
@@ -36,6 +39,14 @@ public sealed record KnownMachine(
     public KnownMachine KeepingKindOf(KnownMachine previous) =>
         Kind == DeviceKind.Windows && string.Equals(HostAddress, previous.HostAddress, StringComparison.OrdinalIgnoreCase)
             ? this with { Kind = previous.Kind }
+            : this;
+
+    // For the entry edited by hand or paired again, which can't say what
+    // room it is in: it stays in its room, as long as the entry still
+    // points to the same host.
+    public KnownMachine KeepingRoomOf(KnownMachine previous) =>
+        Room is null && string.Equals(HostAddress, previous.HostAddress, StringComparison.OrdinalIgnoreCase)
+            ? this with { Room = previous.Room }
             : this;
 
     // The same roster entry, whether or not its MAC address was learned in

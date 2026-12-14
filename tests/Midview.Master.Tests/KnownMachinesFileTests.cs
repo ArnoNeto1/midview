@@ -188,4 +188,43 @@ public class KnownMachinesFileTests
             File.Delete(path);
         }
     }
+
+    [Fact]
+    public void A_room_round_trips_and_a_roomless_machine_writes_no_Room_key()
+    {
+        var path = TempPath();
+        try
+        {
+            var saved = new[]
+            {
+                new KnownMachine("Aluno-1", "192.168.0.11", "SESSIONTHUMB1", "AGENTTHUMB1"),
+                new KnownMachine("Aluno-2", "192.168.0.12", "SESSIONTHUMB2", "AGENTTHUMB2", Room: "Lab 1"),
+            };
+
+            KnownMachinesFile.Save(path, saved);
+
+            Assert.Equal(saved, KnownMachinesFile.Load(path, out _));
+            Assert.Single(System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(path), "\"Room\""));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void An_old_file_without_Room_loads_with_no_room()
+    {
+        var path = TempPath();
+        try
+        {
+            KnownMachinesFile.Save(path, [new KnownMachine("Aluno-1", "192.168.0.11", "S1", "A1")]);
+
+            Assert.Null(KnownMachinesFile.Load(path, out _).Single().Room);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
 }

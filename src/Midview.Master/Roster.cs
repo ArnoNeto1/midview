@@ -19,7 +19,7 @@ public static class Roster
         }
         if (index >= 0)
         {
-            return (index, true, paired.KeepingMacAddressOf(roster[index]));
+            return (index, true, paired.KeepingMacAddressOf(roster[index]).KeepingRoomOf(roster[index]));
         }
 
         var position = IndexOf(roster, entry => NaturalOrder.Instance.Compare(entry.Name, paired.Name) > 0);

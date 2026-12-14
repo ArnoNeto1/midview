@@ -1700,7 +1700,7 @@ public partial class MainWindow : MidviewWindow
             {
                 // The window doesn't show the network card; saving from it
                 // must not forget the one learned.
-                updated = updated.KeepingMacAddressOf(machine).KeepingKindOf(machine);
+                updated = updated.KeepingMacAddressOf(machine).KeepingKindOf(machine).KeepingRoomOf(machine);
                 RemoveTileAt(i);
                 position = i;
             }
