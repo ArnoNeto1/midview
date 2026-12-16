@@ -69,7 +69,7 @@ Portas usadas na rede local:
 
 - Windows 10 ou 11 de 64 bits, no computador do professor e nas máquinas.
 - Direitos de administrador para instalar.
-- Professor e máquinas na mesma rede local. Para **Ligar**, o Wake-on-LAN precisa estar ativo na BIOS e na placa de rede das máquinas.
+- Professor e máquinas na mesma rede local, ou em redes da escola ligadas pelo roteador (veja Laboratório em outra rede). Para **Ligar**, o Wake-on-LAN precisa estar ativo na BIOS e na placa de rede das máquinas.
 - Internet só no computador do professor, e só para receber as atualizações do Midview.
 - Não é preciso instalar o .NET: ele vem dentro do Midview.
 
@@ -94,6 +94,17 @@ Use `/TIPO=professor` no computador do professor. Sem `/TIPO`, a instalação si
 
 - **Computador do professor**: quando sai uma versão nova no GitHub, o Midview avisa ao abrir. **Atualizar agora** baixa o instalador, confere se ele veio inteiro, fecha o Midview, instala e abre de novo sozinho; **Agora não** deixa para a próxima vez que o Midview abrir. O mesmo pode ser feito a qualquer hora em **Máquinas da sala** > **Atualizações** > **Atualizar professor**. O Windows pede a permissão de administrador uma vez, e enquanto o Midview fecha para instalar (1 ou 2 minutos), as telas bloqueadas dos alunos são liberadas. Também dá para rodar o instalador da versão nova por cima da anterior.
 - **Máquinas do laboratório**: depois que o professor é atualizado, o Midview pergunta se quer atualizar os alunos. Ou use **Máquinas da sala** > **Atualizações** > **Atualizar as máquinas pela rede...**. Uma máquina é atualizada primeiro e as outras só depois que ela confirma; se algo falhar, a máquina volta sozinha para a versão anterior. Cada máquina fica fora da grade por 1 a 3 minutos.
+
+## Laboratório em outra rede
+
+Quando um laboratório fica em outra rede da escola (outra faixa de IP, ligada à do professor pelo roteador), o professor controla os dois laboratórios da sala dele:
+
+1. Peça à TI que deixe passar, da rede do professor para a do laboratório, as portas TCP 28900, 5901 e 5902 e a UDP 28901. Para conferir, um `ping` do computador do professor para uma máquina de lá precisa responder.
+2. Em **Máquinas da sala** > **Avançado** > **Laboratório em outra rede**, digite a faixa da rede do laboratório (por exemplo `192.168.20.0/24`; em uma máquina com IP 192.168.20.15, a faixa é essa) e clique em **Adicionar**. Aceita de /22 a /30, só em faixas de rede interna.
+3. Em **Procurar e parear**, **Procurar na rede** passa a achar as máquinas de lá também. O código de 6 dígitos aparece na tela do aluno, no outro laboratório: alguém de lá lê o código, ou o professor vai até lá conferir uma vez por máquina.
+4. Para separar os laboratórios na grade, crie uma sala para cada um em **Telas** > **+ Nova sala**.
+
+Depois disso tudo funciona como no laboratório do professor, e o Midview acha sozinho uma máquina que mudou de endereço. Só **Ligar** é diferente: o pedido não atravessa o roteador, então o Midview pede a uma máquina de lá que esteja ligada (e com o Midview desta versão ou mais nova) que o repasse às outras. Com todas desligadas, ligue uma à mão e clique em **Ligar** de novo; o **Agendar** (ligar no horário) não consegue esse repasse e só chega lá se o roteador estiver configurado para passar adiante o broadcast dirigido (directed broadcast).
 
 ## Mais de um professor
 

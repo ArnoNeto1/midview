@@ -34,9 +34,11 @@ public sealed class AgentServer
     private readonly ProgramInstaller? _installer;
     private readonly SwitchUserBlockHandler? _switchUserBlock;
     private readonly DownloadWatchHandler? _downloads;
+    private readonly Func<IReadOnlyCollection<byte[]>, (int Sent, string? LastError)> _relayWake;
 
     // findWakeAddress is for tests: the MAC address of the card holding a
-    // local address (WakeAddressLookup.Find everywhere else).
+    // local address (WakeAddressLookup.Find everywhere else). relayWake too:
+    // sends the magic packets on this machine's networks (RelayWake).
     public AgentServer(
         TcpListener listener, X509Certificate2 serverCertificate, TrustStore masterTrustStore,
         SiteBlockCommandHandler commandHandler, PowerCommandHandler? powerHandler = null,
@@ -45,8 +47,11 @@ public sealed class AgentServer
         LabConfigCommandHandler? labConfig = null, ProgramUninstaller? uninstaller = null, PairingService? pairing = null,
         PendingUninstalls? pendingUninstalls = null, ClassLessonHandler? classLesson = null,
         ProgramInstaller? installer = null, SwitchUserBlockHandler? switchUserBlock = null,
-        DownloadWatchHandler? downloads = null)
+        DownloadWatchHandler? downloads = null,
+        Func<IReadOnlyCollection<byte[]>, (int Sent, string? LastError)>? relayWake = null)
     {
+        _relayWake = relayWake ?? (macAddresses => WakeOnLanBroadcast.Send(
+            macAddresses, WakeOnLanBroadcast.BroadcastTargets(WakeOnLanBroadcast.LocalNetworks())));
         _downloads = downloads;
         _classLesson = classLesson;
         _installer = installer;
@@ -367,6 +372,18 @@ public sealed class AgentServer
             return;
         }
 
+        // "Ligar" from a teacher on another network: this machine broadcasts
+        // the packets on its own network, which the teacher's don't reach.
+        // While "Bloquear sites" holds the whole internet, the packets to this
+        // network's broadcast address are still let out (its rule allows the
+        // local subnet); those to 255.255.255.255 may not be.
+        if (message.Type == MessageType.RelayWake)
+        {
+            var (relayed, relayDetail) = RelayWake(message.Payload);
+            channel.Send(new Message(MessageType.CommandAck, CommandResult.Encode(relayed, relayDetail)));
+            return;
+        }
+
         var success = _commandHandler.Handle(message.Type, message.Payload);
         channel.Send(new Message(MessageType.CommandAck, new[] { (byte)(success ? 1 : 0) }));
     }
@@ -378,6 +395,29 @@ public sealed class AgentServer
     {
         _pendingUninstalls?.Add(names);
         return uninstaller.UninstallMany(names);
+    }
+
+    private (bool Succeeded, string Detail) RelayWake(byte[] payload)
+    {
+        if (!WakeOnLan.TryDecodeMacAddresses(payload, out var macAddresses))
+        {
+            return (false, "pedido inválido");
+        }
+        try
+        {
+            var (sent, lastError) = _relayWake(macAddresses.ToList());
+            if (sent == 0)
+            {
+                AgentLog.Warn($"RelayWake: no packet went out ({lastError ?? "no network"}).");
+            }
+            return sent > 0
+                ? (true, macAddresses.Count == 1 ? "pedido para ligar repassado a 1 máquina" : $"pedido para ligar repassado a {macAddresses.Count} máquinas")
+                : (false, $"o pedido para ligar não saiu desta máquina ({lastError ?? "sem rede"})");
+        }
+        catch (Exception ex) when (ex is System.Net.Sockets.SocketException or ArgumentException)
+        {
+            return (false, $"o pedido para ligar não saiu desta máquina ({ex.Message})");
+        }
     }
 
     // Where the teacher's connection came from, as the class home keeps it:

@@ -79,4 +79,52 @@ public static class WakeOnLan
     // installer's machine file), or null if it isn't one.
     public static string? NormalizeMacAddress(string? text) =>
         TryParseMacAddress(text, out var macAddress) ? FormatMacAddress(macAddress) : null;
+
+    // At most this many MAC addresses in one RelayWake: a lab, with room to spare.
+    public const int MaxRelayed = 500;
+
+    // RelayWake's payload: the MAC addresses, 6 bytes each, one after the other.
+    public static byte[] EncodeMacAddresses(IReadOnlyCollection<byte[]> macAddresses)
+    {
+        if (macAddresses.Count > MaxRelayed)
+        {
+            throw new ArgumentException($"more than {MaxRelayed} MAC addresses", nameof(macAddresses));
+        }
+        var payload = new byte[macAddresses.Count * MacAddressLength];
+        var offset = 0;
+        foreach (var macAddress in macAddresses)
+        {
+            if (!IsUsableMacAddress(macAddress))
+            {
+                throw new ArgumentException("not a network card's MAC address", nameof(macAddresses));
+            }
+            macAddress.CopyTo(payload, offset);
+            offset += MacAddressLength;
+        }
+        return payload;
+    }
+
+    // False for a payload that isn't whole MAC addresses, has none, more than
+    // MaxRelayed or one that isn't a card's own (a broadcast address, zeros).
+    public static bool TryDecodeMacAddresses(byte[] payload, out IReadOnlyList<byte[]> macAddresses)
+    {
+        macAddresses = Array.Empty<byte[]>();
+        if (payload.Length == 0 || payload.Length % MacAddressLength != 0
+            || payload.Length / MacAddressLength > MaxRelayed)
+        {
+            return false;
+        }
+        var decoded = new List<byte[]>();
+        for (var offset = 0; offset < payload.Length; offset += MacAddressLength)
+        {
+            var macAddress = payload.AsSpan(offset, MacAddressLength).ToArray();
+            if (!IsUsableMacAddress(macAddress))
+            {
+                return false;
+            }
+            decoded.Add(macAddress);
+        }
+        macAddresses = decoded;
+        return true;
+    }
 }

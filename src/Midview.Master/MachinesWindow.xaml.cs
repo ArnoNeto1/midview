@@ -53,6 +53,7 @@ public partial class MachinesWindow : MidviewWindow
         ShowRoomPlaces(roomPlaces);
         ShowDownloadAlerts(downloadAlerts);
         ShowRoomsCard(rooms);
+        ShowOtherNetworks();
         _roster = roster;
         _roomDevices = roomDevices;
         ShowPhoneSetup(PreparePhoneSpan, PhoneProvisioning.Setup, OpenCableSteps);
@@ -242,7 +243,7 @@ public partial class MachinesWindow : MidviewWindow
         {
             var thumbprint = _masterCertificate.Thumbprint;
             var found = await Task.Run(() => DiscoveryClient.Search(
-                thumbprint, WakeOnLanSender.DiscoveryTargets(WakeOnLanSender.LocalNetworks(), Discovery.Port), Discovery.ListenTime));
+                thumbprint, WakeOnLanSender.DiscoveryTargets(WakeOnLanSender.SearchNetworks(), Discovery.Port), Discovery.ListenTime));
             if (_closed)
             {
                 return;

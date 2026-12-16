@@ -32,7 +32,7 @@ public partial class App : Application
         {
             Shutdown(WakeTask.RunFromCommandLine(
                 wakeTime, DateTime.Now, KnownMachinesFile.DefaultPath, WakeTask.LogPath,
-                macAddresses => WakeOnLanSender.Send(macAddresses, WakeOnLanSender.BroadcastTargets(WakeOnLanSender.LocalNetworks()))));
+                macAddresses => WakeOnLanSender.Send(macAddresses, WakeOnLanSender.BroadcastTargets(WakeOnLanSender.SearchNetworks()))));
             return;
         }
 
