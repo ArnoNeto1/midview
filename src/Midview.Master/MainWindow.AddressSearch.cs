@@ -105,7 +105,7 @@ public partial class MainWindow : ITileMoveHost
 
     private IReadOnlyList<FoundMachine> SearchNetwork() =>
         DiscoveryClient.Search(
-            _masterCertificate.Thumbprint, WakeOnLanSender.DiscoveryTargets(WakeOnLanSender.LocalNetworks(), Discovery.Port), Discovery.ListenTime);
+            _masterCertificate.Thumbprint, WakeOnLanSender.DiscoveryTargets(WakeOnLanSender.SearchNetworks(), Discovery.Port), Discovery.ListenTime);
 
     private bool AgentAnswers(string address, string agentThumbprint) =>
         AddressCheck.AgentAnswers(address, agentThumbprint, _masterCertificate);

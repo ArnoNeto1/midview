@@ -516,4 +516,12 @@ public enum MessageType : byte
     // DownloadEvents (DownloadEvents.Encode). An empty batch is the Agent's
     // keep-alive, sent while nothing new happens.
     DownloadEvents = 114,
+
+    // Master -> Agent, trusted teacher only: "Ligar" for machines on this
+    // Agent's network when the teacher is on another one (OtherNetwork in the
+    // Master): a router doesn't pass the Master's broadcasts on, so the Agent
+    // broadcasts the magic packets on its own networks (WakeOnLanBroadcast).
+    // Payload: WakeOnLan.EncodeMacAddresses. Answered with one CommandAck
+    // (CommandResult); an Agent from before this answers CommandAck [0].
+    RelayWake = 115,
 }

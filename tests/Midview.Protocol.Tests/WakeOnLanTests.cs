@@ -51,4 +51,36 @@ public class WakeOnLanTests
         Assert.False(WakeOnLan.TryParseMacAddress(text, out _));
         Assert.Null(WakeOnLan.NormalizeMacAddress(text));
     }
+
+    [Fact]
+    public void MacAddresses_RoundTrip()
+    {
+        var second = new byte[] { 0x00, 0x11, 0x22, 0x33, 0x44, 0x55 };
+
+        Assert.True(WakeOnLan.TryDecodeMacAddresses(WakeOnLan.EncodeMacAddresses(new[] { Mac, second }), out var decoded));
+        Assert.Equal(new[] { Mac, second }, decoded);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    [InlineData(7)]
+    public void MacAddresses_NotWholeAddresses_AreRefused(int length) =>
+        Assert.False(WakeOnLan.TryDecodeMacAddresses(new byte[length], out _));
+
+    [Fact]
+    public void MacAddresses_ABroadcastAddress_IsRefused() =>
+        Assert.False(WakeOnLan.TryDecodeMacAddresses(new byte[] { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }, out _));
+
+    [Fact]
+    public void MacAddresses_MoreThanTheMaximum_AreRefused()
+    {
+        var payload = new byte[(WakeOnLan.MaxRelayed + 1) * WakeOnLan.MacAddressLength];
+        for (var offset = 0; offset < payload.Length; offset += WakeOnLan.MacAddressLength)
+        {
+            Mac.CopyTo(payload, offset);
+        }
+
+        Assert.False(WakeOnLan.TryDecodeMacAddresses(payload, out _));
+    }
 }

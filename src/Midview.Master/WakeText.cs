@@ -31,4 +31,18 @@ public static class WakeText
         }
         return text;
     }
+
+    // After Summary, for the machines on another network (WakeRelay): who
+    // passed the request on, or why nobody did. Empty when there were none.
+    public static string Relayed(IReadOnlyList<WakeRelay.Outcome> outcomes)
+    {
+        var text = string.Empty;
+        foreach (var outcome in outcomes)
+        {
+            text += outcome.Relay is { } relay
+                ? $" Na rede {outcome.Network}, {relay} repassou o pedido."
+                : $" Na rede {outcome.Network}, o pedido pode não chegar: {outcome.Detail}. Ligue uma máquina de lá à mão e clique em Ligar de novo.";
+        }
+        return text;
+    }
 }

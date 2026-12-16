@@ -204,7 +204,7 @@ public partial class MainWindow
         try
         {
             var found = await Task.Run(() => DiscoveryClient.Search(
-                thumbprint, WakeOnLanSender.DiscoveryTargets(WakeOnLanSender.LocalNetworks(), Discovery.Port), Discovery.ListenTime));
+                thumbprint, WakeOnLanSender.DiscoveryTargets(WakeOnLanSender.SearchNetworks(), Discovery.Port), Discovery.ListenTime));
             await RefreshAddressesAsync(found);
         }
         catch (Exception ex) when (ex is SocketException or IOException or UnauthorizedAccessException)

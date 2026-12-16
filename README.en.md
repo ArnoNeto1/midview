@@ -71,7 +71,7 @@ Ports used on the local network:
 
 - 64-bit Windows 10 or 11, on the teacher's computer and on the machines.
 - Administrator rights to install.
-- Teacher and machines on the same local network. For **Turn on**, Wake-on-LAN must be enabled in the machines' BIOS and network card.
+- Teacher and machines on the same local network, or on networks of the school joined by the router (see A lab on another network). For **Turn on**, Wake-on-LAN must be enabled in the machines' BIOS and network card.
 - Internet only on the teacher's computer, and only to receive Midview updates.
 - No need to install .NET: it ships inside Midview.
 
@@ -96,6 +96,17 @@ Use `/TIPO=professor` on the teacher's computer. Without `/TIPO`, the silent ins
 
 - **Teacher's computer**: when a new version comes out on GitHub, Midview tells you as it opens. **Atualizar agora** (update now) downloads the installer, checks that it arrived intact, closes Midview, installs and opens it again on its own; **Agora não** (not now) leaves it for the next time Midview opens. You can do the same at any time in **Máquinas da sala** > **Atualizações** > **Atualizar professor** (update teacher). Windows asks for administrator permission once, and while Midview closes to install (1 or 2 minutes), the students' locked screens are released. You can also run the new version's installer over the old one.
 - **Lab machines**: after the teacher's computer is updated, Midview asks whether to update the students. Or use **Máquinas da sala** > **Atualizações** > **Atualizar as máquinas pela rede...** (update the machines over the network). One machine is updated first and the others only after it confirms; if something fails, the machine goes back to the previous version on its own. Each machine leaves the grid for 1 to 3 minutes.
+
+## A lab on another network
+
+When a lab is on another network of the school (another IP range, joined to the teacher's by the router), the teacher controls both labs from their own room:
+
+1. Ask the school's IT to let through, from the teacher's network to the lab's, TCP ports 28900, 5901 and 5902 and UDP port 28901. To check, a `ping` from the teacher's computer to a machine there must get an answer.
+2. In **Classroom machines** (Máquinas da sala) > **Advanced** (Avançado) > **A lab on another network** (Laboratório em outra rede), type the lab network's range (for example `192.168.20.0/24`; for a machine at 192.168.20.15, that is the range) and click **Add** (Adicionar). From /22 to /30, private ranges only.
+3. In **Find and pair** (Procurar e parear), **Search the network** (Procurar na rede) now finds the machines there too. The 6-digit code shows on the student's screen, in the other lab: someone there reads it out, or the teacher goes to check it once per machine.
+4. To keep the labs apart in the grid, make a room for each in **Screens** (Telas) > **+ Nova sala**.
+
+From then on everything works as in the teacher's own lab, and Midview finds a machine that changed address by itself. Only **Turn on** (Ligar) is different: the request doesn't cross the router, so Midview asks a machine there that is on (running this version of Midview or newer) to pass it on to the others. With all of them off, turn one on by hand and click **Turn on** again; **Schedule** (Agendar) can't pass it on, and only reaches that lab if the router is set to forward directed broadcasts.
 
 ## More than one teacher
 

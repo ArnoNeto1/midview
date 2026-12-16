@@ -1534,9 +1534,27 @@ public partial class MainWindow : MidviewWindow
             ? (0, null)
             : await Task.Run(() => WakeOnLanSender.Send(
                 toWake.Select(machine => machine.MacAddress!).ToList(),
-                WakeOnLanSender.BroadcastTargets(WakeOnLanSender.LocalNetworks())));
+                WakeOnLanSender.BroadcastTargets(WakeOnLanSender.SearchNetworks())));
+
+        // Machines on another network: one of theirs that is on passes the
+        // request on (WakeRelay), since these broadcasts stop at the router.
+        IReadOnlyList<WakeRelay.Outcome> relayed = Array.Empty<WakeRelay.Outcome>();
+        var plans = WakeRelay.PlanFor(
+            OtherNetworksFile.LoadOrEmpty(),
+            machines.Zip(known).Where(pair => pair.Second.MacAddress is not null)
+                .Select(pair => (pair.First, pair.Second.MacAddress!)).ToList(),
+            _tiles.Where(tile => tile.Presence == TilePresence.Online).Select(tile => tile.Machine).ToList());
+        if (plans.Count > 0)
+        {
+            StatusTextBlock.Text = WithNotice("Pedindo a uma máquina da outra rede que ligue as de lá...", leftOut);
+            var certificate = _masterCertificate;
+            relayed = await WakeRelay.RunAsync(plans, (relay, payload) => CommandClient.SendCommandForResult(
+                relay.HostAddress, ConnectionClient.AgentPort, relay.AgentThumbprint!, certificate,
+                MessageType.RelayWake, payload));
+        }
         StatusTextBlock.Text = WithNotice(
-            WakeText.Summary(toWake.Select(machine => machine.Name).ToList(), unknown, sent > 0, lastError), leftOut);
+            WakeText.Summary(toWake.Select(machine => machine.Name).ToList(), unknown, sent > 0 || relayed.Any(outcome => outcome.Relay is not null), lastError)
+            + WakeText.Relayed(relayed), leftOut);
     }
 
     // From a tile's poller, once per Master start. Only written to disk when
