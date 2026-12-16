@@ -166,15 +166,24 @@ p { margin: 0; }
    linha própria, que rola para o lado. */
 @media (max-width: 760px) {
   :root { --head-h: 98px; }
-  .top-in { grid-template-columns: 1fr auto; gap: 6px 12px; padding: 10px 92px 0 96px; }
-  .brand { font-size: 22px; }
+  /* A primeira linha desvia das gotas dos cantos; a das seções, mais
+     abaixo, usa a largura toda e mostra todas elas. */
+  .top-in { grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 16px 0; }
+  .brand { font-size: 22px; margin-left: 76px; }
+  .pill-tools { margin-right: 70px; }
   .nav {
     grid-column: 1 / -1; grid-row: 2; justify-self: stretch;
-    gap: 18px; overflow-x: auto; scrollbar-width: none; padding: 4px 0 10px;
+    justify-content: space-between; gap: 14px;
+    overflow-x: auto; scrollbar-width: none; padding: 6px 4px 10px;
   }
+  .nav a { font-size: 14.5px; }
   .nav::-webkit-scrollbar { display: none; }
   .pill-tools { grid-column: 2; }
   html { scroll-padding-top: 104px; }
+}
+@media (max-width: 380px) {
+  .nav { gap: 8px; padding-inline: 0; }
+  .nav a { font-size: 13.5px; }
 }
 
 /* ---------- Botões em pílula ---------- */
