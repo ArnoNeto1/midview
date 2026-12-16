@@ -13,55 +13,127 @@
 <title>Midview for teachers</title>
 <link rel="alternate" hreflang="pt-BR" href="https://arnoneto1.github.io/midview/">
 <link rel="alternate" hreflang="en" href="https://arnoneto1.github.io/midview/en/">
+<link rel="preload" href="../fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css">
 <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
+<div class="drips" aria-hidden="true">
+  <div class="drip drip-l"><svg viewBox="0 0 300 170" preserveAspectRatio="xMinYMin meet"><defs><linearGradient id="dripL" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#7FF0DF" /><stop offset=".45" stop-color="#2DD4BF" /><stop offset="1" stop-color="#119C8B" /></linearGradient></defs><path fill="url(#dripL)" d="M0 0H300C298 9 290 13 276 14C252 16 240 18 232 30C226 40 226 58 218 62C210 66 206 54 204 44C200 30 190 26 176 28C160 31 154 44 150 70C146 98 144 124 132 128C120 132 116 112 114 90C112 66 108 52 92 50C76 48 66 60 62 84C58 104 58 118 48 120C38 122 36 104 36 90C36 74 30 66 0 64Z" /><path class="shine" d="M18 12C60 10 120 9 190 10" stroke="#C9FFF6" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" fill="none" /><ellipse class="shine" cx="128" cy="104" rx="3" ry="9" fill="#C9FFF6" fill-opacity=".5" /><circle class="drop" cx="132" cy="140" r="7" fill="url(#dripL)" /><circle class="drop drop-2" cx="48" cy="132" r="5" fill="url(#dripL)" /></svg></div>
+  <div class="drip drip-r"><svg viewBox="0 0 300 170" preserveAspectRatio="xMinYMin meet"><defs><linearGradient id="dripR" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#7FF0DF" /><stop offset=".45" stop-color="#2DD4BF" /><stop offset="1" stop-color="#119C8B" /></linearGradient></defs><path fill="url(#dripR)" d="M0 0H300C298 9 290 13 276 14C252 16 240 18 232 30C226 40 226 58 218 62C210 66 206 54 204 44C200 30 190 26 176 28C160 31 154 44 150 70C146 98 144 124 132 128C120 132 116 112 114 90C112 66 108 52 92 50C76 48 66 60 62 84C58 104 58 118 48 120C38 122 36 104 36 90C36 74 30 66 0 64Z" /><path class="shine" d="M18 12C60 10 120 9 190 10" stroke="#C9FFF6" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" fill="none" /><ellipse class="shine" cx="128" cy="104" rx="3" ry="9" fill="#C9FFF6" fill-opacity=".5" /><circle class="drop" cx="132" cy="140" r="7" fill="url(#dripR)" /><circle class="drop drop-2" cx="48" cy="132" r="5" fill="url(#dripR)" /></svg></div>
+</div>
 <header class="top">
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="Midview, home">
-      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <rect x="1" y="1" width="30" height="30" rx="9" fill="#2DD4BF" />
-        <rect x="9" y="10" width="14" height="10" rx="2.5" stroke="#04221D" stroke-width="2" />
-        <path d="M13 24h6M16 20v4" stroke="#04221D" stroke-width="2" stroke-linecap="round" />
-      </svg>
-      <span>mid<em>view</em></span>
-    </a>
+  <div class="top-in">
+    <a class="pill-badge" href="#start"><span class="pill-badge-ico"><svg width="18" height="18" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="7" width="22" height="15" rx="3" stroke="currentColor" stroke-width="2.6" /><path d="M11 27h10M16 22v5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><circle cx="16" cy="14.5" r="2.4" fill="currentColor" /></svg></span>Free for schools</a>
+    <a class="brand" href="#top" aria-label="Midview, home"><span>mid</span><em>view</em></a>
     <nav class="nav" aria-label="Sections">
-      <a href="#top">Home</a>
       <a href="#features">Features</a>
       <a href="#phones">Phones</a>
       <a href="#start">Getting started</a>
       <a href="#privacy">Privacy</a>
     </nav>
-    <a class="lang" href="../" hreflang="pt-BR" lang="pt-BR">Português</a>
-    <a class="btn btn-primary btn-sm" href="https://github.com/ArnoNeto1/midview/releases/latest/download/MidviewSetup.exe">Download</a>
+    <div class="pill-tools">
+      <a class="lang" href="../" hreflang="pt-BR" lang="pt-BR" aria-label="Português" title="Português"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg><span>PT</span></a>
+      <a class="tool-dl" href="https://github.com/ArnoNeto1/midview/releases/latest/download/MidviewSetup.exe" aria-label="Download the installer" title="Download the installer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg><i class="tool-badge" aria-hidden="true"></i></a>
+    </div>
   </div>
 </header>
 
 <main id="top">
-  <section class="hero">
-    <div class="wrap">
-      <span class="eyebrow reveal">For the school computer lab</span>
-      <h1 class="reveal reveal-delay-1">Full control of your computer lab<i class="dot">.</i> <span>No hassle<i class="dot">.</i></span></h1>
-      <p class="lead reveal reveal-delay-2">Midview puts every student's screen on your computer. From there you follow the lesson, help whoever is stuck, send and collect files, block distractions and turn the lab on or off, all without leaving your desk.</p>
-      <div class="actions reveal reveal-delay-3">
-        <a class="btn btn-primary" href="https://github.com/ArnoNeto1/midview/releases/latest/download/MidviewSetup.exe">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
-          Download the installer
-        </a>
-        <a class="btn btn-ghost" href="#video">See Midview in action</a>
+  <section class="story" aria-label="Midview in four parts" data-step="0">
+    <div class="stage" aria-hidden="true">
+      <div class="blob blob-a"></div>
+      <div class="blob blob-b"></div>
+      <span class="bubble b1"></span>
+      <span class="bubble b2"></span>
+      <span class="bubble b3"></span>
+      <span class="bubble b4"></span>
+      <span class="bubble b5"></span>
+      <span class="bubble b6"></span>
+      <span class="bubble b7"></span>
+      <svg class="spark sp1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 6.5 5.5 11 12 12-6.5 1-11 5.5-12 12-1-6.5-5.5-11-12-12C6.5 11 11 6.5 12 0z" /></svg>
+      <svg class="spark sp2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 6.5 5.5 11 12 12-6.5 1-11 5.5-12 12-1-6.5-5.5-11-12-12C6.5 11 11 6.5 12 0z" /></svg>
+      <svg class="spark sp3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 6.5 5.5 11 12 12-6.5 1-11 5.5-12 12-1-6.5-5.5-11-12-12C6.5 11 11 6.5 12 0z" /></svg>
+      <svg class="spark sp4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 6.5 5.5 11 12 12-6.5 1-11 5.5-12 12-1-6.5-5.5-11-12-12C6.5 11 11 6.5 12 0z" /></svg>
+      <div class="obj monitor">
+        <div class="monitor-screen"><img src="../img/sala-de-aula.webp" alt="" width="1600" height="900"></div>
+        <div class="monitor-neck"></div>
+        <div class="monitor-foot"></div>
+        <span class="monitor-shadow"></span>
       </div>
-      <ul class="facts reveal reveal-delay-4">
-        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>Free for schools</li>
-        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>Runs only on the school network</li>
-        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>One installer for teacher and students</li>
-        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>Android phones and tablets too</li>
-        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>Interface in Brazilian Portuguese</li>
-        <li id="downloads" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg><span></span></li>
-        <li id="versao" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><path d="M7.5 7.5h.01" /></svg><span></span></li>
-      </ul>
-      <figure class="shot reveal reveal-delay-5"><img src="../img/sala-de-aula.webp" alt="Midview's classroom window: the toolbar with the Power, Screen, Class, Programs and websites, and Settings groups, the About button at the top and the grid with the screens of 31 computers, 4 tablets and 4 phones, 37 on" width="1600" height="900"><figcaption>Midview's classroom window ("Sala de aula"). Made-up machines and screens.</figcaption></figure>
+      <span class="tile tile-1"><img src="../img/sala-de-aula.webp" alt="" width="1600" height="900"></span>
+      <span class="tile tile-2"><img src="../img/sala-de-aula.webp" alt="" width="1600" height="900"></span>
+      <span class="tile tile-3"><img src="../img/sala-de-aula.webp" alt="" width="1600" height="900"></span>
+      <span class="tile tile-4"><img src="../img/sala-de-aula.webp" alt="" width="1600" height="900"></span>
+      <span class="tile tile-5"><img src="../img/sala-de-aula.webp" alt="" width="1600" height="900"></span>
+      <div class="obj tablet"><img src="../img/regras-do-tablet.jpg" alt="" width="1080" height="1728" loading="lazy"></div>
+      <div class="obj phone"><img src="../img/regras-do-celular.jpg" alt="" width="1080" height="2400" loading="lazy"></div>
+      <div class="obj box">
+        <div class="box-top"></div>
+        <div class="box-face">
+          <span class="box-mark"><svg width="18" height="18" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="7" width="22" height="15" rx="3" stroke="currentColor" stroke-width="2.6" /><path d="M11 27h10M16 22v5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><circle cx="16" cy="14.5" r="2.4" fill="currentColor" /></svg></span>
+          <span class="box-word">MID<br><em>VIEW</em></span>
+          <span class="box-label"><b>MidviewSetup.exe</b><span>Teacher and student</span><span>Windows 10 and 11</span></span>
+        </div>
+        <span class="sticker"><b>Free</b>for schools</span>
+        <span class="box-shadow"></span>
+      </div>
+      <div class="pager"><i></i><i></i><i></i><i></i></div>
+      <p class="stage-caption">Made-up machines and screens.</p>
+    </div>
+
+    <div class="steps-story">
+      <article class="step" id="parte-1" data-step="0">
+        <span class="eyebrow">For the school computer lab</span>
+        <h1>Full control of your computer lab<i class="dot">.</i> <span>No hassle<i class="dot">.</i></span></h1>
+        <p class="lead">Midview puts every student's screen on your computer. From there you follow the lesson, help whoever is stuck, send and collect files, block distractions and turn the lab on or off, all without leaving your desk.</p>
+        <div class="actions">
+          <a class="btn btn-outline" href="https://github.com/ArnoNeto1/midview/releases/latest/download/MidviewSetup.exe"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>Download the installer</a>
+          <a class="btn btn-link" href="#video"><span class="play"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg></span>See Midview in action</a>
+        </div>
+        <ul class="facts">
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>Free for schools</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>Runs only on the school network</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>One installer for teacher and students</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>Android phones and tablets too</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>Interface in Brazilian Portuguese</li>
+          <li id="downloads" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg><span></span></li>
+          <li id="versao" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><path d="M7.5 7.5h.01" /></svg><span></span></li>
+        </ul>
+      </article>
+
+      <article class="step" id="parte-2" data-step="1">
+        <span class="eyebrow">Features</span>
+        <h2>Everything a lesson needs<i class="dot">.</i> <span>One click away<i class="dot">.</i></span></h2>
+        <p class="lead">The toolbar buttons act on the whole class. Right-click a machine and the same action applies to it alone.</p>
+        <div class="gcards">
+          <a class="gcard gc-energia" href="#energia"><span class="gcard-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9" /><path d="M6.3 7.3a8 8 0 1 0 11.4 0" /></svg></span><strong>Power</strong><small>Turn the lab on and off</small></a>
+          <a class="gcard gc-tela" href="#tela"><span class="gcard-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg></span><strong>Screen</strong><small>See and take over any screen</small></a>
+          <a class="gcard gc-turma" href="#turma"><span class="gcard-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1" /><circle cx="10" cy="8" r="3.5" /><path d="M21 20v-1a4 4 0 0 0-3-3.9M16 4.3a3.5 3.5 0 0 1 0 6.9" /></svg></span><strong>Class</strong><small>Talk and share files</small></a>
+          <a class="gcard gc-programas" href="#programas"><span class="gcard-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></svg></span><strong>Programs and websites</strong><small>Open, install and block</small></a>
+          <a class="gcard gc-configurar" href="#configurar"><span class="gcard-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" /></svg></span><strong>Settings</strong><small>Set it up once for all</small></a>
+        </div>
+        <a class="btn btn-solid btn-sm" href="#features">See every feature<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+      </article>
+
+      <article class="step" id="parte-3" data-step="2">
+        <span class="eyebrow">Android</span>
+        <h2>Phones and tablets<i class="dot">.</i> <span>On the same screen<i class="dot">.</i></span></h2>
+        <p class="lead">The school's Android devices show up in the grid with the computers: set up over a USB cable in 1 minute and locked down the school's way.</p>
+        <div class="actions">
+          <a class="btn btn-outline" href="#phones">How it works<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+        </div>
+      </article>
+
+      <article class="step" id="parte-4" data-step="3">
+        <span class="eyebrow">Free for schools</span>
+        <h2>Meet your new<i class="dot"> </i><span>classroom<i class="dot">.</i></span></h2>
+        <p class="lead">One installer, for your computer and for the students' machines. Install, pair and start the next lesson with the whole lab on your screen.</p>
+        <div class="actions">
+          <a class="btn btn-solid" href="https://github.com/ArnoNeto1/midview/releases/latest/download/MidviewSetup.exe">Download the installer<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
+          <a class="btn btn-link" href="#start">Getting started</a>
+        </div>
+      </article>
     </div>
   </section>
 
@@ -126,7 +198,7 @@
         <p>The toolbar buttons act on the whole class. Right-click a machine and the same action applies only to it. The interface is in Brazilian Portuguese: each feature below shows, in parentheses, the label you'll see in the app.</p>
       </div>
 
-      <div class="group g-energia">
+      <div class="group g-energia" id="energia">
         <div class="group-head reveal reveal-delay-1">
           <div class="group-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9" /><path d="M6.3 7.3a8 8 0 1 0 11.4 0" /></svg></div>
           <h3>Power</h3>
@@ -152,7 +224,7 @@
         </div>
       </div>
 
-      <div class="group g-tela">
+      <div class="group g-tela" id="tela">
         <div class="group-head reveal reveal-delay-1">
           <div class="group-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg></div>
           <h3>Screen</h3>
@@ -177,7 +249,7 @@
         </div>
       </div>
 
-      <div class="group g-turma">
+      <div class="group g-turma" id="turma">
         <div class="group-head reveal reveal-delay-1">
           <div class="group-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1" /><circle cx="10" cy="8" r="3.5" /><path d="M21 20v-1a4 4 0 0 0-3-3.9M16 4.3a3.5 3.5 0 0 1 0 6.9" /></svg></div>
           <h3>Class</h3>
@@ -218,7 +290,7 @@
         </div>
       </div>
 
-      <div class="group g-programas">
+      <div class="group g-programas" id="programas">
         <div class="group-head reveal reveal-delay-1">
           <div class="group-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></svg></div>
           <h3>Programs and websites</h3>
@@ -259,7 +331,7 @@
         </div>
       </div>
 
-      <div class="group g-configurar">
+      <div class="group g-configurar" id="configurar">
         <div class="group-head reveal reveal-delay-1">
           <div class="group-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" /></svg></div>
           <h3>Settings</h3>
@@ -417,6 +489,18 @@
     <span>Proprietary software, free to use for schools, under the terms of the Midview License.</span>
   </div>
 </footer>
+<nav class="rail" aria-label="Go to part">
+  <a href="#parte-1" aria-label="Home" title="Home"></a>
+  <a href="#parte-2" aria-label="Features" title="Features"></a>
+  <a href="#parte-3" aria-label="Phones and tablets" title="Phones and tablets"></a>
+  <a href="#parte-4" aria-label="Download" title="Download"></a>
+  <a href="#video" aria-label="Video" title="Video"></a>
+  <a href="#features" aria-label="All features" title="All features"></a>
+  <a href="#start" aria-label="Getting started" title="Getting started"></a>
+  <a href="#privacy" aria-label="Privacy" title="Privacy"></a>
+  <a class="rail-next" href="#parte-2" aria-label="Next part" title="Next part"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></a>
+</nav>
+<a class="float-btn" href="#video" aria-label="Watch the Midview video" title="Watch the Midview video"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg><i aria-hidden="true"></i></a>
 <script src="../site.js"></script>
 </body>
 </html>

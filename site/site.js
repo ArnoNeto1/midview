@@ -14,15 +14,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }, { root: null, rootMargin: "0px 0px -10% 0px", threshold: 0.1 });
   revealElements.forEach((el) => revealObserver.observe(el));
 
-  /* Ao clicar em Início, Funções, Como começar ou Privacidade no menu (Home,
-     Features, Getting started ou Privacy em en/), repete o efeito cascata na
-     seção de destino. */
+  /* Ao clicar numa seção do menu, repete o efeito cascata na seção de
+     destino. */
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener("click", () => {
       const hash = link.getAttribute("href");
-      if (!hash || hash === "#") return;
+      if (!hash || hash === "#" || hash.startsWith("#parte-")) return;
       const scope = hash === "#inicio" || hash === "#top"
-        ? document.querySelector(".hero")
+        ? null
         : document.querySelector(hash);
       if (!scope) return;
       const targets = scope.querySelectorAll(".reveal");
@@ -38,7 +37,83 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   });
+
+  iniciarHistoria();
 });
+
+/* A história do alto: a parte que ocupa o meio da tela ganha "on" (o texto
+   aparece) e vira o data-step da .story, que põe o monitor, o celular, o
+   tablet e a caixa do instalador no lugar dessa parte (site.css). Também:
+   o topo ganha fundo depois de rolar, os pontos à direita marcam a seção
+   na tela e a seta leva à próxima, e as bolhas andam devagar com a rolagem. */
+function iniciarHistoria() {
+  const story = document.querySelector(".story");
+  const stage = story && story.querySelector(".stage");
+  const steps = story ? [...story.querySelectorAll(".step")] : [];
+  const top = document.querySelector(".top");
+  const rail = document.querySelector(".rail");
+  const railLinks = rail ? [...rail.querySelectorAll('a:not(.rail-next)')] : [];
+  const railNext = rail && rail.querySelector(".rail-next");
+  const railTargets = railLinks.map((a) => document.querySelector(a.getAttribute("href")));
+
+  /* A parte ativa é a última cujo topo passou da linha de leitura: no
+     computador, um pouco abaixo do meio da tela; no celular, no meio do
+     espaço que sobra embaixo do palco preso no alto. */
+  let passo = -1;
+  function marcarParte() {
+    const alto = window.innerHeight;
+    const palco = stage ? stage.getBoundingClientRect() : null;
+    const preso = palco && palco.bottom < alto * 0.75;
+    const linha = preso ? palco.bottom + (alto - palco.bottom) * 0.35 : alto * 0.58;
+    let achado = 0;
+    steps.forEach((s, i) => {
+      const r = s.getBoundingClientRect();
+      if (r.top <= linha) achado = i;
+      if (r.top < alto * 0.85 && r.bottom > 0) s.classList.add("on");
+    });
+    if (achado !== passo) {
+      passo = achado;
+      story.dataset.step = steps[achado].dataset.step;
+    }
+  }
+
+  let atual = -1;
+  function marcarRail() {
+    const meio = window.innerHeight * 0.5;
+    let achado = -1;
+    railTargets.forEach((alvo, i) => {
+      if (alvo && alvo.getBoundingClientRect().top <= meio) achado = i;
+    });
+    if (achado === atual) return;
+    atual = achado;
+    railLinks.forEach((a, i) => a.classList.toggle("on", i === Math.max(achado, 0)));
+    if (railNext) {
+      const proximo = railLinks[achado + 1];
+      railNext.hidden = !proximo;
+      if (proximo) railNext.setAttribute("href", proximo.getAttribute("href"));
+    }
+  }
+
+  const calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let pedido = false;
+  function aoRolar() {
+    pedido = false;
+    const y = window.scrollY;
+    if (top) top.classList.toggle("scrolled", y > 20);
+    if (stage && !calmo) stage.style.setProperty("--sx", `${y}px`);
+    if (story) marcarParte();
+    marcarRail();
+  }
+  window.addEventListener("scroll", () => {
+    if (!pedido) {
+      pedido = true;
+      requestAnimationFrame(aoRolar);
+    }
+  }, { passive: true });
+  window.addEventListener("resize", () => { atual = -1; passo = -1; aoRolar(); });
+  /* Dois quadros depois: o texto da primeira parte sobe já ao abrir. */
+  requestAnimationFrame(() => requestAnimationFrame(aoRolar));
+}
 
 /* As versões publicadas no GitHub: quantas vezes o instalador foi baixado
    (somando todas), a versão mais nova ao lado dos botões de baixar e, em
