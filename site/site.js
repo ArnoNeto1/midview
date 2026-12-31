@@ -2,7 +2,7 @@ const english = document.documentElement.lang.startsWith("en");
 
 iniciarMenu();
 iniciarTeclas();
-iniciarSala();
+window.Sala = iniciarSala();
 iniciarVideo();
 iniciarFuncoes();
 
@@ -93,6 +93,12 @@ function iniciarSala() {
     vista.hidden = true;
     grande.replaceChildren();
     if (origem) origem.focus({ preventScroll: true });
+    origem = null;
+  }
+  function abrirVista(pc) {
+    grande.replaceChildren(pc.querySelector(".scr").cloneNode(true));
+    vista.hidden = false;
+    aviso.textContent = frases.view(pc.dataset.n);
   }
 
   const acoes = {
@@ -119,13 +125,14 @@ function iniciarSala() {
       return desliga ? frases.off : frases.on;
     },
   };
-  document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => {
+  function agir(nome) {
     clearTimeout(espera);
     por("is-msg", false);
-    if (b.dataset.act !== "off") por("is-off", false);
+    if (nome !== "off") por("is-off", false);
     else if (!vista.hidden) { origem = null; fecharVista(); }
-    aviso.textContent = acoes[b.dataset.act]();
-  }));
+    aviso.textContent = acoes[nome]();
+  }
+  document.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => agir(b.dataset.act)));
 
   sala.querySelectorAll(".pc").forEach((pc) => pc.addEventListener("click", () => {
     if (tem("is-off")) {
@@ -133,13 +140,15 @@ function iniciarSala() {
       return;
     }
     origem = pc;
-    grande.replaceChildren(pc.querySelector(".scr").cloneNode(true));
-    vista.hidden = false;
+    abrirVista(pc);
     vista.querySelector(".lab-back").focus({ preventScroll: true });
-    aviso.textContent = frases.view(pc.dataset.n);
   }));
   vista.querySelector(".lab-back").addEventListener("click", fecharVista);
   vista.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharVista(); });
+
+  /* Para a demonstração automática (motion.js): as mesmas ações, sem mexer
+     no foco nem falar com o leitor de tela. */
+  return { sala, aviso, agir, abrirVista, fecharVista, ligar: (sim) => por("is-off", !sim) };
 }
 
 function iniciarVideo() {
@@ -223,6 +232,7 @@ function mostrarDownloads(releases) {
     ? `Downloaded ${total.toLocaleString("en-US")} ${total === 1 ? "time" : "times"}`
     : `Já baixado ${total.toLocaleString("pt-BR")} ${total === 1 ? "vez" : "vezes"}`;
   item.hidden = false;
+  if (window.contarNumero) window.contarNumero(item.querySelector("span"));
 }
 
 /* "Versão 0.0.71, de 25 de novembro de 2026", no alto e na chamada final. */
