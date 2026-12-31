@@ -3,518 +3,135 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Midview para professores</title>
 <meta name="description" content="O Midview coloca a tela de cada aluno no computador do professor: acompanhe a aula, ajude quem travou, envie e recolha arquivos, bloqueie o que tira o foco e ligue ou desligue o laboratório. Gratuito para escolas.">
 <meta property="og:title" content="Midview para professores">
 <meta property="og:description" content="Controle total do seu laboratório de informática. Sem complicação. Gratuito para escolas.">
-<meta property="og:image" content="https://arnoneto1.github.io/midview/capa.jpg">
+<meta property="og:image" content="https://midview.vercel.app/capa.jpg">
+<meta property="og:url" content="https://midview.vercel.app/">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0A111E">
+<meta name="theme-color" content="#2DD4BF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='9' fill='%232DD4BF'/%3E%3Crect x='9' y='10' width='14' height='10' rx='2.5' fill='none' stroke='%2304221D' stroke-width='2'/%3E%3Cpath d='M13 24h6M16 20v4' stroke='%2304221D' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
-<title>Midview para professores</title>
-<link rel="alternate" hreflang="pt-BR" href="https://arnoneto1.github.io/midview/">
-<link rel="alternate" hreflang="en" href="https://arnoneto1.github.io/midview/en/">
-<link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="canonical" href="https://midview.vercel.app/">
+<link rel="alternate" hreflang="pt-BR" href="https://midview.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://midview.vercel.app/en/">
+<link rel="preload" href="fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 <script>document.documentElement.classList.add("js");</script>
-
 </head>
 <body>
-<div class="drips" aria-hidden="true">
-  <div class="drip drip-l"><svg viewBox="0 0 300 170" preserveAspectRatio="xMinYMin meet"><defs><linearGradient id="dripL" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#7FF0DF" /><stop offset=".45" stop-color="#2DD4BF" /><stop offset="1" stop-color="#119C8B" /></linearGradient></defs><path fill="url(#dripL)" d="M0 0H300C298 9 290 13 276 14C252 16 240 18 232 30C226 40 226 58 218 62C210 66 206 54 204 44C200 30 190 26 176 28C160 31 154 44 150 70C146 98 144 124 132 128C120 132 116 112 114 90C112 66 108 52 92 50C76 48 66 60 62 84C58 104 58 118 48 120C38 122 36 104 36 90C36 74 30 66 0 64Z" /><path class="shine" d="M18 12C60 10 120 9 190 10" stroke="#C9FFF6" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" fill="none" /><ellipse class="shine" cx="128" cy="104" rx="3" ry="9" fill="#C9FFF6" fill-opacity=".5" /><circle class="drop" cx="132" cy="140" r="7" fill="url(#dripL)" /><circle class="drop drop-2" cx="48" cy="132" r="5" fill="url(#dripL)" /></svg></div>
-  <div class="drip drip-r"><svg viewBox="0 0 300 170" preserveAspectRatio="xMinYMin meet"><defs><linearGradient id="dripR" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#7FF0DF" /><stop offset=".45" stop-color="#2DD4BF" /><stop offset="1" stop-color="#119C8B" /></linearGradient></defs><path fill="url(#dripR)" d="M0 0H300C298 9 290 13 276 14C252 16 240 18 232 30C226 40 226 58 218 62C210 66 206 54 204 44C200 30 190 26 176 28C160 31 154 44 150 70C146 98 144 124 132 128C120 132 116 112 114 90C112 66 108 52 92 50C76 48 66 60 62 84C58 104 58 118 48 120C38 122 36 104 36 90C36 74 30 66 0 64Z" /><path class="shine" d="M18 12C60 10 120 9 190 10" stroke="#C9FFF6" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" fill="none" /><ellipse class="shine" cx="128" cy="104" rx="3" ry="9" fill="#C9FFF6" fill-opacity=".5" /><circle class="drop" cx="132" cy="140" r="7" fill="url(#dripR)" /><circle class="drop drop-2" cx="48" cy="132" r="5" fill="url(#dripR)" /></svg></div>
-</div>
-<header class="top">
-  <div class="top-in">
-    <a class="pill-badge" href="#comecar"><span class="pill-badge-ico"><svg width="18" height="18" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="7" width="22" height="15" rx="3" stroke="currentColor" stroke-width="2.6" /><path d="M11 27h10M16 22v5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><circle cx="16" cy="14.5" r="2.4" fill="currentColor" /></svg></span>Gratuito para escolas</a>
-    <a class="brand" href="#inicio" aria-label="Midview, início"><span>mid</span><em>view</em></a>
-    <nav class="nav" aria-label="Seções">
-      <a href="#funcoes">Funções</a>
-      <a href="#celulares">Celulares</a>
-      <a href="#comecar">Como começar</a>
-      <a href="#privacidade">Privacidade</a>
-    </nav>
-    <div class="pill-tools">
-      <a class="lang" href="en/" hreflang="en" lang="en" aria-label="English" title="English"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg><span>EN</span></a>
-      <a class="tool-dl" href="https://github.com/ArnoNeto1/midview/releases/latest/download/MidviewSetup.exe" aria-label="Baixar o instalador" title="Baixar o instalador"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg><i class="tool-badge" aria-hidden="true"></i></a>
-    </div>
-  </div>
-</header>
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+<symbol id="s-doc" viewBox="0 0 160 100"><path fill="#4D7FD6" d="M0 0h160v100H0z"/><path fill="#E8EDF5" d="M8 6h144v84H8z"/><path fill="#fff" d="M44 14h72v76H44z"/><path fill="#22314D" d="M54 22h40v5H54z"/><path fill="#A9B6CA" d="M54 34h52v3H54zM54 41h48v3H54zM54 48h52v3H54zM54 55h30v3H54zM54 66h52v3H54zM54 73h44v3H54z"/></symbol>
+<symbol id="s-sheet" viewBox="0 0 160 100"><path fill="#2E9C8D" d="M0 0h160v100H0z"/><path fill="#fff" d="M8 6h144v84H8z"/><path fill="#1E7B45" d="M8 6h144v11H8z"/><path stroke="#D5DEE8" d="M8 28h144M8 39h144M8 50h144M8 61h144M8 72h144M34 17v73M60 17v73M86 17v73"/><path fill="#2FA866" d="M98 66h8v18h-8zM110 54h8v30h-8zM122 44h8v40h-8zM134 32h8v52h-8z"/></symbol>
+<symbol id="s-space" viewBox="0 0 160 100"><path fill="#2E9C8D" d="M0 0h160v100H0z"/><path fill="#fff" d="M8 6h144v84H8z"/><path fill="#0E1533" d="M20 14h120v44H20z"/><circle cx="42" cy="36" r="13" fill="#FFC53D"/><circle cx="78" cy="36" r="4" fill="#C9D4E6"/><circle cx="98" cy="30" r="6" fill="#4DA3FF"/><circle cx="122" cy="42" r="5" fill="#FF7A66"/><path fill="#22314D" d="M20 65h46v5H20z"/><path fill="#A9B6CA" d="M20 75h116v3H20zM20 82h96v3H20z"/></symbol>
+<symbol id="s-game" viewBox="0 0 160 100"><path fill="#7CC4FF" d="M0 0h160v100H0z"/><circle cx="134" cy="20" r="9" fill="#FFD23D"/><path fill="#fff" d="M24 24h26v7H24zM30 18h14v8H30zM84 32h24v6H84zM90 27h12v7H90z"/><path fill="#4FB84A" d="M0 76h160v24H0z"/><path fill="#8A5A32" d="M88 64h12v12H88zM122 58h12v18h-12z"/><path fill="#F2503F" d="M48 62h13v14H48z"/></symbol>
+<symbol id="s-slide" viewBox="0 0 160 100"><path fill="#4D7FD6" d="M0 0h160v100H0z"/><path fill="#E8EDF5" d="M8 6h144v84H8z"/><path fill="#2F8F3A" d="M12 12h22v14H12zM12 31h22v14H12zM12 50h22v14H12zM42 12h104v16H42z"/><path fill="#fff" d="M42 28h104v56H42zM50 17h44v6H50z"/><path fill="#A9B6CA" d="M50 38h46v3H50zM50 47h40v3H50zM50 56h44v3H50z"/><path fill="#4DA3FF" d="M102 60h10v16h-10z"/><path fill="#F2503F" d="M116 60h10v16h-10z"/><path fill="#FFC53D" d="M130 60h10v16h-10z"/></symbol>
+<symbol id="s-ball" viewBox="0 0 160 100"><path fill="#101725" d="M0 0h160v100H0z"/><path fill="#2F9A46" d="M8 12h100v62H8z"/><path fill="none" stroke="#D9F5DF" stroke-width="1.5" d="M14 18h88v50H14zM58 18v50M14 32h12v22H14zM102 32H90v22h12z"/><circle cx="58" cy="43" r="9" fill="none" stroke="#D9F5DF" stroke-width="1.5"/><path fill="#F2503F" d="M116 12h16v12h-16z"/><path fill="#4DA3FF" d="M116 30h16v12h-16z"/><path fill="#FFC53D" d="M116 48h16v12h-16z"/><path fill="#5B6B86" d="M136 14h18v3h-18zM136 32h18v3h-18zM136 50h18v3h-18zM8 80h60v4H8z"/></symbol>
+<symbol id="s-site" viewBox="0 0 160 100"><path fill="#4D7FD6" d="M0 0h160v100H0z"/><path fill="#fff" d="M8 6h144v84H8z"/><path fill="#DCE6F5" d="M8 6h144v11H8z"/><path fill="#fff" d="M34 8.500h84v6H34z"/><circle cx="15" cy="11.500" r="2" fill="#F2503F"/><circle cx="22" cy="11.500" r="2" fill="#FFC53D"/><path fill="#0C7C74" d="M8 17h144v30H8z"/><path fill="#fff" d="M20 25h54v6H20zM20 35h36v4H20z"/><circle cx="126" cy="32" r="9" fill="#FFC53D"/><path fill="#BFEFE7" d="M20 55h36v24H20zM62 55h36v24H62zM104 55h36v24h-36z"/></symbol>
+</defs></svg>
+<a class="skip" href="#inicio">Pular para o conteúdo</a>
+<header class="bar"><div class="wrap">
+<a class="brand" href="#inicio"><span class="mark"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>Midview</a>
+<button type="button" class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<nav id="nav" aria-label="Seções"><a href="#funcoes">Funções</a><a href="#celulares">Celulares</a><a href="#comecar">Como começar</a><a href="#novidades">Novidades</a><a href="#privacidade">Privacidade</a><a class="lang" href="en/" hreflang="en" lang="en" aria-label="English">EN</a></nav>
+<a class="btn dark small" href="https://github.com/ArnoNeto1/midview/releases/latest/download/MidviewSetup.exe"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Baixar</a>
+</div></header>
 
 <main id="inicio">
-  <section class="story" aria-label="O Midview em quatro partes" data-step="0">
-    <div class="stage" aria-hidden="true">
-      <div class="blob blob-a"></div>
-      <div class="blob blob-b"></div>
-      <span class="bubble b1"></span>
-      <span class="bubble b2"></span>
-      <span class="bubble b3"></span>
-      <span class="bubble b4"></span>
-      <span class="bubble b5"></span>
-      <span class="bubble b6"></span>
-      <span class="bubble b7"></span>
-      <svg class="spark sp1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 6.5 5.5 11 12 12-6.5 1-11 5.5-12 12-1-6.5-5.5-11-12-12C6.5 11 11 6.5 12 0z" /></svg>
-      <svg class="spark sp2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 6.5 5.5 11 12 12-6.5 1-11 5.5-12 12-1-6.5-5.5-11-12-12C6.5 11 11 6.5 12 0z" /></svg>
-      <svg class="spark sp3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 6.5 5.5 11 12 12-6.5 1-11 5.5-12 12-1-6.5-5.5-11-12-12C6.5 11 11 6.5 12 0z" /></svg>
-      <svg class="spark sp4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 6.5 5.5 11 12 12-6.5 1-11 5.5-12 12-1-6.5-5.5-11-12-12C6.5 11 11 6.5 12 0z" /></svg>
-      <div class="obj monitor">
-        <div class="monitor-screen"><img src="img/sala-de-aula.webp" alt="" width="1600" height="900"></div>
-        <div class="monitor-neck"></div>
-        <div class="monitor-foot"></div>
-        <span class="monitor-shadow"></span>
-      </div>
-      <span class="tile tile-1"><img src="img/sala-de-aula.webp" alt="" width="1600" height="900"></span>
-      <span class="tile tile-2"><img src="img/sala-de-aula.webp" alt="" width="1600" height="900"></span>
-      <span class="tile tile-3"><img src="img/sala-de-aula.webp" alt="" width="1600" height="900"></span>
-      <span class="tile tile-4"><img src="img/sala-de-aula.webp" alt="" width="1600" height="900"></span>
-      <span class="tile tile-5"><img src="img/sala-de-aula.webp" alt="" width="1600" height="900"></span>
-      <div class="obj tablet"><img src="img/regras-do-tablet.jpg" alt="" width="1080" height="1728" loading="lazy"></div>
-      <div class="obj phone"><img src="img/regras-do-celular.jpg" alt="" width="1080" height="2400" loading="lazy"></div>
-      <div class="obj box">
-        <div class="box-top"></div>
-        <div class="box-face">
-          <span class="box-mark"><svg width="18" height="18" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="7" width="22" height="15" rx="3" stroke="currentColor" stroke-width="2.6" /><path d="M11 27h10M16 22v5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /><circle cx="16" cy="14.5" r="2.4" fill="currentColor" /></svg></span>
-          <span class="box-word">MID<br><em>VIEW</em></span>
-          <span class="box-label"><b>MidviewSetup.exe</b><span>Professor e aluno</span><span>Windows 10 e 11</span></span>
-        </div>
-        <span class="sticker"><b>Grátis</b>para escolas</span>
-        <span class="box-shadow"></span>
-      </div>
-      <div class="pager"><i></i><i></i><i></i><i></i></div>
-      <p class="stage-caption">Máquinas e telas fictícias.</p>
-    </div>
+<section class="hero">
+<div class="keys " aria-hidden="true"><span class="key k0" data-key="m"><b>M</b></span><span class="key k1" data-key="i"><b>I</b></span><span class="key k2" data-key="d"><b>D</b></span><span class="key k3" data-key="v"><b>V</b></span><span class="key k4" data-key="i"><b>I</b></span><span class="key k5" data-key="e"><b>E</b></span><span class="key k6" data-key="w"><b>W</b></span></div>
+<div class="wrap hero-grid">
+<div class="pitch">
+<h1>Controle total do seu laboratório. <span>Sem complicação.</span></h1>
+<p>O Midview coloca a tela de cada aluno no seu computador. Daí você acompanha a aula, ajuda quem travou, manda e recolhe arquivos, bloqueia o que tira o foco e liga ou desliga o laboratório, tudo sem sair da sua mesa.</p>
+<div class="btns"><a class="btn dark" href="https://github.com/ArnoNeto1/midview/releases/latest/download/MidviewSetup.exe"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Baixar o instalador</a><a class="btn ghost" href="#video"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Ver o Midview funcionando</a></div>
+</div>
+<div class="lab" id="lab">
+<div class="lab-screen">
+<div class="lab-top"><strong>Midview</strong><span>Sala de aula</span><em id="lab-on">12 de 12 ligadas</em></div>
+<div class="lab-grid"><button type="button" class="pc" style="--i:0" data-n="01" data-s="doc" aria-label="Ver a tela de ALUNO-01"><span class="scr"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-doc"/></svg><svg class="web" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-site"/></svg><span class="note">Faltam 5 minutos</span><span class="pad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="nm">ALUNO-01</span></button><button type="button" class="pc" style="--i:1" data-n="02" data-s="sheet" aria-label="Ver a tela de ALUNO-02"><span class="scr"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-sheet"/></svg><svg class="web" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-site"/></svg><span class="note">Faltam 5 minutos</span><span class="pad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="nm">ALUNO-02</span></button><button type="button" class="pc" style="--i:2" data-n="03" data-s="space" aria-label="Ver a tela de ALUNO-03"><span class="scr"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-space"/></svg><svg class="web" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-site"/></svg><span class="note">Faltam 5 minutos</span><span class="pad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="nm">ALUNO-03</span></button><button type="button" class="pc" style="--i:3" data-n="04" data-s="game" aria-label="Ver a tela de ALUNO-04"><span class="scr"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-game"/></svg><svg class="web" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-site"/></svg><span class="note">Faltam 5 minutos</span><span class="pad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="nm">ALUNO-04</span></button><button type="button" class="pc" style="--i:4" data-n="05" data-s="slide" aria-label="Ver a tela de ALUNO-05"><span class="scr"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-slide"/></svg><svg class="web" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-site"/></svg><span class="note">Faltam 5 minutos</span><span class="pad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="nm">ALUNO-05</span></button><button type="button" class="pc" style="--i:5" data-n="06" data-s="doc" aria-label="Ver a tela de ALUNO-06"><span class="scr"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-doc"/></svg><svg class="web" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-site"/></svg><span class="note">Faltam 5 minutos</span><span class="pad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="nm">ALUNO-06</span></button><button type="button" class="pc" style="--i:6" data-n="07" data-s="ball" aria-label="Ver a tela de ALUNO-07"><span class="scr"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-ball"/></svg><svg class="web" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-site"/></svg><span class="note">Faltam 5 minutos</span><span class="pad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="nm">ALUNO-07</span></button><button type="button" class="pc" style="--i:7" data-n="08" data-s="sheet" aria-label="Ver a tela de ALUNO-08"><span class="scr"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-sheet"/></svg><svg class="web" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-site"/></svg><span class="note">Faltam 5 minutos</span><span class="pad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="nm">ALUNO-08</span></button><button type="button" class="pc" style="--i:8" data-n="09" data-s="game" aria-label="Ver a tela de ALUNO-09"><span class="scr"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-game"/></svg><svg class="web" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-site"/></svg><span class="note">Faltam 5 minutos</span><span class="pad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="nm">ALUNO-09</span></button><button type="button" class="pc" style="--i:9" data-n="10" data-s="space" aria-label="Ver a tela de ALUNO-10"><span class="scr"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-space"/></svg><svg class="web" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-site"/></svg><span class="note">Faltam 5 minutos</span><span class="pad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="nm">ALUNO-10</span></button><button type="button" class="pc" style="--i:10" data-n="11" data-s="doc" aria-label="Ver a tela de ALUNO-11"><span class="scr"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-doc"/></svg><svg class="web" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-site"/></svg><span class="note">Faltam 5 minutos</span><span class="pad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="nm">ALUNO-11</span></button><button type="button" class="pc" style="--i:11" data-n="12" data-s="slide" aria-label="Ver a tela de ALUNO-12"><span class="scr"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-slide"/></svg><svg class="web" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#s-site"/></svg><span class="note">Faltam 5 minutos</span><span class="pad"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></span><span class="nm">ALUNO-12</span></button></div>
+<div class="lab-view" hidden><button type="button" class="lab-back">Voltar para a sala</button><div class="lab-big"></div></div>
+</div>
+<div class="neck"></div><div class="foot"></div>
+<p class="fic">Máquinas e telas fictícias.</p>
+</div>
+<div class="try">
+<h2>Experimente</h2>
+<p>Você é o professor. Clique num botão e veja a turma inteira responder, ou clique numa tela para ver de perto.</p>
+<div class="acts"><button type="button" class="act a-tela" data-act="lock" aria-pressed="false"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Bloquear telas</span></button><button type="button" class="act a-turma" data-act="msg"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg><span>Mensagem</span></button><button type="button" class="act a-programas" data-act="site"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span>Abrir site</span></button><button type="button" class="act a-energia" data-act="off"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.3 7.3a8 8 0 1 0 11.4 0"/></svg><span>Desligar</span></button></div>
+<p class="status" role="status" id="lab-status">12 máquinas ligadas</p>
+</div>
+</div>
+</section>
 
-    <div class="steps-story">
-      <article class="step" id="parte-1" data-step="0">
-        <span class="eyebrow">Para o laboratório de informática</span>
-        <h1>Controle total do seu laboratório<i class="dot">.</i> <span>Sem complicação<i class="dot">.</i></span></h1>
-        <p class="lead">O Midview coloca a tela de cada aluno no seu computador. Daí você acompanha a aula, ajuda quem travou, manda e recolhe arquivos, bloqueia o que tira o foco e liga ou desliga o laboratório, tudo sem sair da sua mesa.</p>
-        <div class="actions">
-          <a class="btn btn-outline" href="https://github.com/ArnoNeto1/midview/releases/latest/download/MidviewSetup.exe"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>Baixar o instalador</a>
-          <a class="btn btn-link" href="#video"><span class="play"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg></span>Ver o Midview funcionando</a>
-        </div>
-        <ul class="facts">
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>Gratuito para escolas</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>Funciona só na rede da escola</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>Um instalador para professor e alunos</li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>Celulares e tablets Android também</li>
-          <li id="downloads" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg><span></span></li>
-          <li id="versao" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><path d="M7.5 7.5h.01" /></svg><span></span></li>
-        </ul>
-      </article>
+<section class="facts-band paper"><ul class="wrap facts"><li><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Gratuito para escolas</li><li><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Funciona só na rede da escola</li><li><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Um instalador para professor e alunos</li><li><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Celulares e tablets Android também</li><li id="downloads" hidden><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></li><li id="versao" hidden><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></li></ul></section>
 
-      <article class="step" id="parte-2" data-step="1">
-        <span class="eyebrow">Funções</span>
-        <h2>Tudo o que a aula pede<i class="dot">.</i> <span>A um clique<i class="dot">.</i></span></h2>
-        <p class="lead">Os botões da barra agem na turma toda. Com o botão direito sobre uma máquina, a mesma ação vale só para ela.</p>
-        <div class="gcards">
-          <a class="gcard gc-energia" href="#energia"><span class="gcard-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9" /><path d="M6.3 7.3a8 8 0 1 0 11.4 0" /></svg></span><strong>Energia</strong><small>Ligue e desligue de longe</small></a>
-          <a class="gcard gc-tela" href="#tela"><span class="gcard-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg></span><strong>Tela</strong><small>Veja e assuma qualquer tela</small></a>
-          <a class="gcard gc-turma" href="#turma"><span class="gcard-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1" /><circle cx="10" cy="8" r="3.5" /><path d="M21 20v-1a4 4 0 0 0-3-3.9M16 4.3a3.5 3.5 0 0 1 0 6.9" /></svg></span><strong>Turma</strong><small>Fale e troque arquivos</small></a>
-          <a class="gcard gc-programas" href="#programas"><span class="gcard-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></svg></span><strong>Programas e sites</strong><small>Abra, instale e bloqueie</small></a>
-          <a class="gcard gc-configurar" href="#configurar"><span class="gcard-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" /></svg></span><strong>Configurar</strong><small>Prepare tudo uma vez</small></a>
-        </div>
-        <a class="btn btn-solid btn-sm" href="#funcoes">Ver todas as funções<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
-      </article>
+<section class="band ink" id="video" aria-labelledby="video-t"><div class="wrap">
+<div class="head"><h2 id="video-t">Todas as funções em menos de 2 minutos</h2></div>
+<div class="frame"><video controls preload="none" poster="capa.jpg" playsinline><source src="midview.mp4" type="video/mp4"></video>
+<button type="button" class="bigplay" aria-label="Tocar o vídeo"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button></div>
+<div class="under"><p>Todas as funções em menos de 2 minutos, na janela "Midview - Sala de aula", com narração. Ative o som. As máquinas e telas do vídeo são fictícias.</p><a class="btn light" href="tutorial.mp4"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Tutorial completo (8 min)</a></div>
+</div></section>
 
-      <article class="step" id="parte-3" data-step="2">
-        <span class="eyebrow">Android</span>
-        <h2>Celulares e tablets<i class="dot">.</i> <span>Na mesma tela<i class="dot">.</i></span></h2>
-        <p class="lead">Os aparelhos Android da escola aparecem na grade com os computadores: preparados pelo cabo USB em 1 minuto e travados do jeito da escola.</p>
-        <div class="actions">
-          <a class="btn btn-outline" href="#celulares">Como funciona<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
-        </div>
-      </article>
+<section class="band sun" aria-labelledby="antes"><div class="wrap duo">
+<div class="head"><h2 id="antes">Menos voltas pela sala, mais tempo de aula</h2><p>Muito do que hoje pede uma volta pelo laboratório vira um clique na sua mesa.</p></div>
+<div><p class="swap-t"><span>Antes</span><span>Com o Midview</span></p><ul class="swap"><li><p class="was">Passar atrás de cada aluno para ver se está na atividade.</p><p class="now">Todas as telas ao vivo numa grade, no seu computador.</p></li><li><p class="was">Pedir silêncio e esperar todos tirarem a mão do mouse.</p><p class="now">Bloquear telas: um cadeado em todas as máquinas, na hora.</p></li><li><p class="was">Passar material por pendrive ou e-mail, máquina por máquina.</p><p class="now">Enviar arquivo: chega na Área de Trabalho de todos de uma vez.</p></li><li><p class="was">Recolher os trabalhos no fim da aula, um a um.</p><p class="now">Recolher arquivos: tudo o que os alunos entregaram vem para a sua pasta.</p></li><li><p class="was">Ditar o endereço do site e conferir quem digitou errado.</p><p class="now">Abrir site: o mesmo endereço abre em todas as máquinas.</p></li><li><p class="was">Ligar e desligar o laboratório inteiro à mão.</p><p class="now">Ligar, Desligar e Agendar: o laboratório liga e desliga sozinho.</p></li></ul></div>
+</div></section>
 
-      <article class="step" id="parte-4" data-step="3">
-        <span class="eyebrow">Gratuito para escolas</span>
-        <h2>Conheça a sua nova<i class="dot"> </i><span>sala de aula<i class="dot">.</i></span></h2>
-        <p class="lead">Um instalador só, para o seu computador e para as máquinas dos alunos. Instale, pareie e comece a próxima aula com o laboratório inteiro na sua tela.</p>
-        <div class="actions">
-          <a class="btn btn-solid" href="https://github.com/ArnoNeto1/midview/releases/latest/download/MidviewSetup.exe">Baixar o instalador<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a>
-          <a class="btn btn-link" href="#comecar">Como começar</a>
-        </div>
-      </article>
-    </div>
-  </section>
+<section class="band paper" id="funcoes" aria-labelledby="funcoes-titulo"><div class="wrap">
+<div class="head"><h2 id="funcoes-titulo">Tudo na barra de ferramentas, do jeito que aparece no programa</h2><p>Os botões da barra agem na turma toda. Com o botão direito sobre uma máquina, a mesma ação vale só para ela.</p></div>
+<nav class="tabs" aria-label="Grupos de funções"><a class="tab g-energia" href="#energia"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.3 7.3a8 8 0 1 0 11.4 0"/></svg><span>Energia</span></a><a class="tab g-tela" href="#tela"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Tela</span></a><a class="tab g-turma" href="#turma"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M21 20v-1a4 4 0 0 0-3-3.9M16 4.3a3.5 3.5 0 0 1 0 6.9"/><circle cx="10" cy="8" r="3.5"/></svg><span>Turma</span></a><a class="tab g-programas" href="#programas"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span>Programas e sites</span></a><a class="tab g-configurar" href="#configurar"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Configurar</span></a></nav>
+<div class="panels"><section class="panel g-energia" id="energia" aria-labelledby="energia-t"><div class="panel-in"><h3 id="energia-t">Energia</h3><p class="sub">Ligue e desligue o laboratório de longe.</p><div class="feats"><details open><summary><h4>Desligar e Reiniciar</h4><p><strong>Simplifica:</strong> no fim do dia, ninguém precisa passar de máquina em máquina.</p></summary><p class="does">Desliga ou reinicia as máquinas na hora ou com aviso de 1 ou 5 minutos, e dá para cancelar. Se quiser, as atualizações do Windows que estiverem esperando são instaladas junto.</p></details><details><summary><h4>Ligar</h4><p><strong>Simplifica:</strong> o laboratório já está ligando enquanto a turma entra.</p></summary><p class="does">Liga as máquinas pela rede (Wake-on-LAN).</p></details><details><summary><h4>Agendar</h4><p><strong>Simplifica:</strong> o laboratório liga antes da primeira aula e desliga sozinho depois da última.</p></summary><p class="does">Escolha os dias da semana e os horários de ligar e de desligar.</p></details></div></div><figure><img src="img/agendar.webp" alt="Janela Agendar ligar e desligar, com os dias da semana e os horários de ligar e de desligar" width="730" height="826" loading="lazy"><figcaption>Agendar: dias e horários para ligar e desligar</figcaption></figure></section><section class="panel g-tela" id="tela" aria-labelledby="tela-t"><div class="panel-in"><h3 id="tela-t">Tela</h3><p class="sub">Veja e assuma a tela de qualquer aluno.</p><div class="feats"><details open><summary><h4>Ver a tela</h4><p><strong>Simplifica:</strong> você acompanha a atividade sem sair da mesa nem ficar atrás do aluno.</p></summary><p class="does">Abre a tela de um aluno em tamanho grande, ao vivo, com dois cliques no quadrado dele. A janela fica no formato da tela do aluno, a barra de botões some sozinha (ou fica sempre fixa, se você marcar em Máquinas da sala &gt; Avançado) e a Tela Cheia ocupa o monitor inteiro. Num tablet ou celular com a tela apagada, ela acende para você ver.</p></details><details><summary><h4>Controlar</h4><p><strong>Simplifica:</strong> resolve a dúvida, o programa travado ou a instalação que pede senha de longe, sem ir até a máquina do aluno.</p></summary><p class="does">Você usa o teclado e o mouse da máquina do aluno; o dele fica travado e a tela avisa que o professor está no controle. O aviso quase some quando o mouse chega perto, para não tapar o que está embaixo. O texto que você copia (Ctrl+C) cola (Ctrl+V) no aluno, e o que ele copia cola no seu computador. O controle continua mesmo quando aparece o pedido de senha de administrador (UAC) e, com a senha do laboratório guardada, você a preenche no UAC com um clique.</p></details><details><summary><h4>Bloquear telas</h4><p><strong>Simplifica:</strong> a atenção da turma volta para você num clique, na hora de explicar.</p></summary><p class="does">Cobre todas as telas com um cadeado e trava teclado e mouse até você desbloquear. Se o aluno apertar Ctrl+Alt+Del, a tela azul do Windows fecha sozinha e, enquanto aparece, não oferece Gerenciador de Tarefas, Sair, Trocar usuário, Bloquear, Alterar senha nem o botão de desligar.</p></details></div></div><figure><img src="img/sala-de-aula.webp" alt="Janela Midview - Sala de aula, com a barra de ferramentas e as telas de todos os alunos" width="1600" height="900" loading="lazy"><figcaption>Sala de aula: todas as telas ao vivo na mesma janela</figcaption></figure></section><section class="panel g-turma" id="turma" aria-labelledby="turma-t"><div class="panel-in"><h3 id="turma-t">Turma</h3><p class="sub">Fale com a turma e troque arquivos.</p><div class="feats"><details open><summary><h4>Mensagem</h4><p><strong>Simplifica:</strong> avisos como "faltam 5 minutos" chegam a todos, sem levantar a voz.</p></summary><p class="does">Mostra um recado na tela de todos os alunos. Endereços de site viram links: no computador abrem no navegador, no celular e no tablet abrem no Chrome.</p></details><details><summary><h4>Bate-papo</h4><p><strong>Simplifica:</strong> o aluno tímido pergunta sem expor a dúvida para a sala.</p></summary><p class="does">Conversa com a turma; a resposta de cada aluno chega só para você. Os links abrem com um clique, e quando você encerra, a janela do aluno fecha sozinha em 30 segundos.</p></details><details><summary><h4>Enviar arquivo</h4><p><strong>Simplifica:</strong> sem pendrive e sem e-mail: todos recebem o mesmo material ao mesmo tempo.</p></summary><p class="does">Coloca o arquivo na pasta "Arquivos do professor", na Área de Trabalho de cada aluno.</p></details><details><summary><h4>Recolher arquivos</h4><p><strong>Simplifica:</strong> os trabalhos da aula chegam todos num lugar só, prontos para corrigir.</p></summary><p class="does">Copia o que cada aluno pôs na pasta "Entregar ao professor" para a sua pasta Documentos\Midview\Recolhidos.</p></details><details><summary><h4>Aviso de downloads</h4><p><strong>Simplifica:</strong> você vê na hora quem baixou o quê e de onde, sem ficar olhando a pasta de cada aluno.</p></summary><p class="does">Quando um aluno baixa um arquivo, aparece um aviso no canto da sua tela com a máquina, o nome do arquivo, a pasta e o site de origem (ou "site desconhecido", quando o navegador não registrou). A máquina ganha um selo na grade, e a lista "Downloads da aula" mostra tudo o que foi baixado. Em Máquinas da sala, Avançado, você escolhe avisar de todos os arquivos, só de programas e compactados, ou de nenhum. Vale para os computadores com Windows, não para celulares e tablets.</p></details><details><summary><h4>Pasta da turma</h4><p><strong>Simplifica:</strong> o aluno não precisa sentar sempre na mesma máquina para achar o trabalho da aula passada.</p></summary><p class="does">Cria, na Área de Trabalho de cada aluno, a pasta da turma da aula. O que um aluno baixa ou salva nela aparece em todos os computadores. Durante a aula, os downloads de qualquer programa caem nela, e o Word, o Excel, o PowerPoint, o Bloco de Notas e o Paint já abrem o "Salvar como" ali. Ao encerrar a aula, escolha manter os arquivos, apagar só os de hoje ou apagar tudo.</p></details></div></div><figure><img src="img/pasta-turma.webp" alt="Janela Pasta da turma, com a lista de turmas e o botão Começar a aula" width="730" height="826" loading="lazy"><figcaption>Pasta da turma: escolha a turma e comece a aula</figcaption></figure></section><section class="panel g-programas" id="programas" aria-labelledby="programas-t"><div class="panel-in"><h3 id="programas-t">Programas e sites</h3><p class="sub">Abra, instale e tire da frente programas e sites.</p><div class="feats"><details open><summary><h4>Abrir site e Abrir programa</h4><p><strong>Simplifica:</strong> ninguém erra o endereço e a atividade começa junto para todos.</p></summary><p class="does">Abre o mesmo site ou programa em todas as máquinas, e até 10 sites de uma vez. Os que você mais usa ficam salvos no menu.</p></details><details><summary><h4>Instalar programa</h4><p><strong>Simplifica:</strong> um programa novo chega a todo o laboratório de uma vez, sem ir de máquina em máquina.</p></summary><p class="does">Instala um programa na turma toda, como administrador, sem a tela do UAC e sem digitar senha em cada máquina.</p></details><details><summary><h4>Desinstalar programa</h4><p><strong>Simplifica:</strong> tira do laboratório o que não é mais usado, em todas as máquinas juntas.</p></summary><p class="does">Lista os programas instalados a partir de uma máquina e desinstala os que você escolher na turma.</p></details><details><summary><h4>Fechar programas</h4><p><strong>Simplifica:</strong> o fim da aula fica organizado e as máquinas ficam prontas para a próxima turma.</p></summary><p class="does">Fecha os programas abertos, com aviso e prazo de 30 segundos ou 1 minuto para o aluno salvar, ou na hora.</p></details><details><summary><h4>Bloquear programas</h4><p><strong>Simplifica:</strong> jogos e programas fora da aula ficam fechados sem você vigiar tela por tela.</p></summary><p class="does">Proíbe os programas de uma lista, ou deixa abrir só os que você permitir.</p></details><details><summary><h4>Bloquear sites</h4><p><strong>Simplifica:</strong> a turma fica na atividade, inclusive em dia de prova.</p></summary><p class="does">Bloqueia a internet inteira ou só os sites que você escolher. O bloqueio continua mesmo se a máquina reiniciar.</p></details></div></div><figure><img src="img/bloquear-programas.webp" alt="Janela Bloquear programas, com os modos bloquear só os escolhidos ou permitir só os escolhidos" width="930" height="826" loading="lazy"><figcaption>Bloquear programas: bloquear os escolhidos ou permitir só eles</figcaption></figure></section><section class="panel g-configurar" id="configurar" aria-labelledby="configurar-t"><div class="panel-in"><h3 id="configurar-t">Configurar</h3><p class="sub">Prepare as máquinas uma vez, para todas.</p><div class="feats"><details open><summary><h4>Painel do laboratório</h4><p><strong>Simplifica:</strong> todas as máquinas ficam configuradas iguais, sem você ir em cada uma.</p></summary><p class="does">Aplica ajustes do Chrome e do Windows em todas as máquinas: bloqueador de anúncios, limpeza ao fechar, Modo visitante ou Modo anônimo (sem histórico, login nem senha salva), travar a barra de tarefas, a Área de Trabalho e os downloads, e outros. Tudo continua ligado depois de reiniciar e de atualizar o Midview. "RESET geral" desfaz tudo, e desinstalar o Midview do aluno também.</p></details><details><summary><h4>Máquinas da sala</h4><p><strong>Simplifica:</strong> quando sai uma versão nova, o Midview avisa ao abrir e se atualiza sozinho. Nas máquinas, a atualização vai pela rede, sem pendrive: uma testa a versão nova primeiro e, se algo falhar, volta sozinha à anterior.</p></summary><p class="does">Procura as máquinas na rede e pareia cada uma com você (conferindo em até 5 minutos o código na tela do aluno), dá acesso a um colega ou entra na sala dele, atualiza o Midview do seu computador e o das máquinas, e guarda as senhas de administrador: a dos computadores, para o "Preencher a senha de administrador" do controle, e a dos celulares e tablets, que vai sozinha para cada aparelho. As duas ficam só neste computador, protegidas pelo Windows, e "Mostrar a senha" ajuda quem esqueceu.</p></details></div></div><figure><img src="img/maquinas.webp" alt="Máquinas da sala › Avançado, com os cartões Tela do aluno, Telas da sala, Salas (Laboratório 1 e Laboratório 2, com Renomear e Apagar) e Avisar de downloads" width="1005" height="1026" loading="lazy"><figcaption>Máquinas da sala › Avançado: as salas, a tela do aluno e os avisos de download</figcaption></figure></section></div>
+</div></section>
 
-  <section class="video" id="video" aria-label="Vídeo do Midview">
-    <div class="wrap reveal reveal-delay-4">
-      <div class="frame">
-        <video controls preload="none" poster="capa.jpg" playsinline>
-          <source src="midview.mp4" type="video/mp4">
-          Seu navegador não toca vídeos MP4.
-        </video>
-      </div>
-      <p class="caption">Todas as funções em menos de 2 minutos, na janela "Midview - Sala de aula", com narração. Ative o som. As máquinas e telas do vídeo são fictícias.</p>
-      <p class="caption">Quer ver cada função passo a passo? <a href="tutorial.mp4">Assista ao tutorial completo</a> (8 min, com narração).</p>
-    </div>
-  </section>
+<section class="band violet" id="celulares" aria-labelledby="celulares-titulo"><div class="wrap">
+<div class="duo mob"><div class="head"><h2 id="celulares-titulo">Celulares e tablets da escola na mesma tela</h2><p>Os celulares e tablets Android (10 ou mais novo) aparecem na grade com os computadores. O botão Telas mostra Todos, Computadores, Celulares ou Tablets, e a barra vale para eles também: ver e controlar a tela (com o toque do aluno travado), cadeado, mensagem, bate-papo, enviar e recolher arquivos, pasta da turma, abrir site, instalar e fechar apps, apagar a tela e bloquear apps, sites e a internet.</p></div><div class="devices"><img class="tablet" src="img/regras-do-tablet.jpg" alt="Papel de parede com as regras do tablet da escola" width="1080" height="1728" loading="lazy"><img class="phone" src="img/regras-do-celular.jpg" alt="Papel de parede com as regras do celular da escola" width="1080" height="2400" loading="lazy"></div></div>
+<div class="cards"><article class="card"><h3>Preparado pelo cabo, em 1 minuto</h3><p>Em Máquinas da sala &gt; Configurar celular (ou Configurar tablet), o assistente prepara cada aparelho pelo cabo USB, com imagens em cada passo. "Midview otimizado" tira os apps que a turma não usa, deixa o aparelho mais leve e arruma a tela inicial; "Só o Midview" não mexe no resto. Em geral não precisa restaurar de fábrica (o tablet com a conta da Secretaria de Educação precisa), e o Chrome atualizado no primeiro aparelho vai pelo cabo para os outros, sem conta Google. Antes do primeiro, o assistente pergunta o papel de parede, o PIN e a senha de administrador da escola, que vão sozinhos para cada aparelho preparado.</p></article><article class="card"><h3>Travado do jeito da escola</h3><p>O aluno não troca a data, o Wi-Fi, o modo avião, o papel de parede nem as contas, e não liga a depuração USB. Libere cada um por alguns minutos pelo Midview quando precisar. Ponha um PIN que o aluno não troca e o papel de parede que a escola escolher, de uma vez em todos os aparelhos. Só as notificações do Midview aparecem; as dos outros apps somem. Sem rede, alguém da escola digita a senha de administrador em Ajustes da escola, na notificação do Midview, e libera ali mesmo o Wi-Fi, a depuração USB ou as contas por 10 minutos.</p></article><article class="card"><h3>Achar, arrumar, devolver</h3><p>"Tocar para encontrar" toca o alarme no volume máximo. "Otimizar" deixa o aparelho no padrão da escola e desinstala o jogo que alguém instalou depois. Antes de trocar o roteador, uma rede Wi-Fi nova vai para todos os aparelhos de uma vez. "Atualizar os celulares" e "Atualizar os tablets" mandam a versão nova pela rede. "Sair das contas do Chrome" apaga os logins de sites e o histórico no fim da aula. "Tirar o Midview" desfaz tudo e desinstala, ou restaura de fábrica.</p></article></div>
+<div class="wall"><div><h3>Papel de parede: a escola escolhe</h3><p>Em Configurar celular (ou Configurar tablet) &gt; Papel de parede, escolha qualquer imagem do seu computador, como as regras da escola ou o logo dela. Estas duas são as que usamos no nosso laboratório; se quiser, baixe e use como estão ou como modelo.</p></div><div class="btns"><a class="btn ghost" href="img/regras-do-celular.jpg" download><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Exemplo para celular: baixar</a><a class="btn ghost" href="img/regras-do-tablet.jpg" download><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Exemplo para tablet: baixar</a></div></div>
+</div></section>
 
-  <section class="block" aria-labelledby="antes">
-    <div class="wrap">
-      <div class="head reveal">
-        <span class="eyebrow">O dia a dia</span>
-        <h2 id="antes">Menos voltas pela sala, mais tempo de aula</h2>
-        <p>Muito do que hoje pede uma volta pelo laboratório vira um clique na sua mesa.</p>
-      </div>
-      <div class="compare reveal" role="table" aria-label="Antes e com o Midview">
-        <div class="row titles" role="row">
-          <div class="cell label" role="columnheader">Antes</div>
-          <div class="cell label after" role="columnheader">Com o Midview</div>
-        </div>
-        <div class="row reveal reveal-delay-1" role="row">
-          <div class="cell before-text" role="cell">Passar atrás de cada aluno para ver se está na atividade.</div>
-          <div class="cell after-text" role="cell">Todas as telas ao vivo numa grade, no seu computador.</div>
-        </div>
-        <div class="row reveal reveal-delay-2" role="row">
-          <div class="cell before-text" role="cell">Pedir silêncio e esperar todos tirarem a mão do mouse.</div>
-          <div class="cell after-text" role="cell">Bloquear telas: um cadeado em todas as máquinas, na hora.</div>
-        </div>
-        <div class="row reveal reveal-delay-3" role="row">
-          <div class="cell before-text" role="cell">Passar material por pendrive ou e-mail, máquina por máquina.</div>
-          <div class="cell after-text" role="cell">Enviar arquivo: chega na Área de Trabalho de todos de uma vez.</div>
-        </div>
-        <div class="row reveal reveal-delay-4" role="row">
-          <div class="cell before-text" role="cell">Recolher os trabalhos no fim da aula, um a um.</div>
-          <div class="cell after-text" role="cell">Recolher arquivos: tudo o que os alunos entregaram vem para a sua pasta.</div>
-        </div>
-        <div class="row reveal reveal-delay-5" role="row">
-          <div class="cell before-text" role="cell">Ditar o endereço do site e conferir quem digitou errado.</div>
-          <div class="cell after-text" role="cell">Abrir site: o mesmo endereço abre em todas as máquinas.</div>
-        </div>
-        <div class="row reveal reveal-delay-6" role="row">
-          <div class="cell before-text" role="cell">Ligar e desligar o laboratório inteiro à mão.</div>
-          <div class="cell after-text" role="cell">Ligar, Desligar e Agendar: o laboratório liga e desliga sozinho.</div>
-        </div>
-      </div>
-    </div>
-  </section>
+<section class="band paper" aria-labelledby="mais"><div class="wrap">
+<div class="head"><h2 id="mais">Os detalhes que fazem diferença na aula</h2></div>
+<div class="extras"><article class="card"><h3>Botão direito em uma máquina</h3><p>As ações da barra valem também para um aluno só, na mesma ordem e nos mesmos grupos. Ali ficam ainda Conversar, para falar só com aquele aluno, Desinstalar programa, Configurar tablet (ou celular) só para aquele aparelho, Esconder da sala, para o notebook que um professor levou emprestado, Editar a máquina e Remover da lista da sala.</p></article><article class="card"><h3>A grade do seu jeito</h3><p>"Visualizar todos" encaixa todas as telas sem rolar, "Telas" mostra todas, só os computadores, só os celulares ou só os tablets, "Só online" esconde as máquinas desligadas (e, se quiser, deixa o lugar delas vazio) e o controle deslizante (ou Ctrl + roda do mouse) muda o tamanho das telas. Com "Organizar sala", arraste as telas até ficarem como as máquinas estão na sala; "Alinhar" acerta tudo. Tem mais de um laboratório? Em "Telas" &gt; "+ Nova sala", crie uma sala para cada um e, com o botão direito, mova as máquinas para ela: escolhendo a sala em "Telas", a grade e os botões valem só para ela.</p></article><article class="card"><h3>Mais de um professor</h3><p>"Dar acesso a um colega..." gera um código que vale por 10 minutos. O colega digita o código em "Entrar na sala de um colega..." e passa a ver as mesmas máquinas. Ou use "Permitir novo professor": por 10 minutos, as máquinas aceitam o pareamento de outro professor. Com dois computadores de professor, a pasta da turma funciona nos dois.</p></article><figure><img src="img/telas-salas.webp" alt="Menu Telas com Todos, Laboratório 1 (28), Laboratório 2 (11), Computadores, Celulares, Tablets e + Nova sala" width="236" height="337" loading="lazy"><figcaption>Telas com duas salas: escolha a sala e os botões valem só para ela</figcaption></figure></div>
+</div></section>
 
-  <section class="block" id="funcoes" aria-labelledby="funcoes-titulo">
-    <div class="wrap">
-      <div class="head reveal">
-        <span class="eyebrow">Funções</span>
-        <h2 id="funcoes-titulo">Tudo na barra de ferramentas, do jeito que aparece no programa</h2>
-        <p>Os botões da barra agem na turma toda. Com o botão direito sobre uma máquina, a mesma ação vale só para ela.</p>
-      </div>
+<section class="band ink" id="comecar" aria-labelledby="comecar-titulo"><div class="wrap">
+<div class="head"><h2 id="comecar-titulo">Em quatro passos, o laboratório está na sua tela</h2></div>
+<ol class="steps"><li><span class="key num" aria-hidden="true"><b>1</b></span><h3>Baixe o instalador</h3><p>O mesmo <code>MidviewSetup.exe</code> serve para o seu computador e para as máquinas. Não precisa instalar mais nada.</p></li><li><span class="key num" aria-hidden="true"><b>2</b></span><h3>Instale no seu computador</h3><p>Escolha <strong>Professor</strong>. O atalho "Midview - Sala de aula" aparece na Área de Trabalho. Se aparecer a tela "O Windows protegeu o computador", clique em <strong>Mais informações</strong> e em <strong>Executar assim mesmo</strong>.</p></li><li><span class="key num" aria-hidden="true"><b>3</b></span><h3>Instale nas máquinas</h3><p>Em cada máquina do laboratório, escolha <strong>Aluno</strong>.</p></li><li><span class="key num" aria-hidden="true"><b>4</b></span><h3>Traga as máquinas</h3><p>No Midview, clique em <strong>Máquinas da sala</strong> &gt; <strong>Procurar e parear</strong> &gt; <strong>Procurar na rede</strong> e pareie, conferindo o código de 6 dígitos que aparece na tela do aluno (você tem 5 minutos para isso).</p></li></ol>
+<p class="hint">Pareie as máquinas logo depois de instalar: até o primeiro pareamento, qualquer professor da rede pode pareá-las. Quem cuida da informática pode instalar várias máquinas de uma vez com <code>MidviewSetup.exe /VERYSILENT /SUPPRESSMSGBOXES /TIPO=aluno</code>.</p>
+</div></section>
 
-      <div class="group g-energia" id="energia">
-        <div class="group-head reveal reveal-delay-1">
-          <div class="group-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9" /><path d="M6.3 7.3a8 8 0 1 0 11.4 0" /></svg></div>
-          <h3>Energia</h3>
-          <p>Ligue e desligue o laboratório de longe.</p>
-        </div>
-        <div class="features">
-          <article class="feature reveal reveal-delay-1">
-            <h4>Desligar e Reiniciar</h4>
-            <p class="does">Desliga ou reinicia as máquinas na hora ou com aviso de 1 ou 5 minutos, e dá para cancelar. Se quiser, as atualizações do Windows que estiverem esperando são instaladas junto.</p>
-            <p class="eases"><strong>Simplifica:</strong> no fim do dia, ninguém precisa passar de máquina em máquina.</p>
-          </article>
-          <article class="feature reveal reveal-delay-2">
-            <h4>Ligar</h4>
-            <p class="does">Liga as máquinas pela rede (Wake-on-LAN).</p>
-            <p class="eases"><strong>Simplifica:</strong> o laboratório já está ligando enquanto a turma entra.</p>
-          </article>
-          <article class="feature reveal reveal-delay-3">
-            <h4>Agendar</h4>
-            <p class="does">Escolha os dias da semana e os horários de ligar e de desligar.</p>
-            <p class="eases"><strong>Simplifica:</strong> o laboratório liga antes da primeira aula e desliga sozinho depois da última.</p>
-          </article>
-          <figure class="shot tall reveal reveal-delay-1"><img src="img/agendar.webp" alt="Janela Agendar ligar e desligar, com os dias da semana e os horários de ligar e de desligar" width="730" height="826" loading="lazy"><figcaption>Agendar: dias e horários para ligar e desligar</figcaption></figure>
-        </div>
-      </div>
+<section class="band paper" id="novidades" aria-labelledby="novidades-titulo"><div class="wrap duo"><div class="head"><h2 id="novidades-titulo">O que cada versão trouxe</h2><p>As últimas versões do Midview. O programa do professor avisa quando sai uma nova e se atualiza sozinho, e mostra este histórico em <strong>Sobre</strong>, no alto da janela.</p></div><div><div class="releases" id="novidades-lista"></div><p class="more"><a href="https://github.com/ArnoNeto1/midview/releases">Ver o histórico completo das versões</a></p></div></div></section>
 
-      <div class="group g-tela" id="tela">
-        <div class="group-head reveal reveal-delay-1">
-          <div class="group-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg></div>
-          <h3>Tela</h3>
-          <p>Veja e assuma a tela de qualquer aluno.</p>
-        </div>
-        <div class="features">
-          <article class="feature reveal reveal-delay-1">
-            <h4>Ver a tela</h4>
-            <p class="does">Abre a tela de um aluno em tamanho grande, ao vivo, com dois cliques no quadrado dele. A janela fica no formato da tela do aluno, a barra de botões some sozinha (ou fica sempre fixa, se você marcar em Máquinas da sala &gt; Avançado) e a Tela Cheia ocupa o monitor inteiro. Num tablet ou celular com a tela apagada, ela acende para você ver.</p>
-            <p class="eases"><strong>Simplifica:</strong> você acompanha a atividade sem sair da mesa nem ficar atrás do aluno.</p>
-          </article>
-          <article class="feature reveal reveal-delay-2">
-            <h4>Controlar</h4>
-            <p class="does">Você usa o teclado e o mouse da máquina do aluno; o dele fica travado e a tela avisa que o professor está no controle. O aviso quase some quando o mouse chega perto, para não tapar o que está embaixo. O texto que você copia (Ctrl+C) cola (Ctrl+V) no aluno, e o que ele copia cola no seu computador. O controle continua mesmo quando aparece o pedido de senha de administrador (UAC) e, com a senha do laboratório guardada, você a preenche no UAC com um clique.</p>
-            <p class="eases"><strong>Simplifica:</strong> resolve a dúvida, o programa travado ou a instalação que pede senha de longe, sem ir até a máquina do aluno.</p>
-          </article>
-          <article class="feature reveal reveal-delay-3">
-            <h4>Bloquear telas</h4>
-            <p class="does">Cobre todas as telas com um cadeado e trava teclado e mouse até você desbloquear. Se o aluno apertar Ctrl+Alt+Del, a tela azul do Windows fecha sozinha e, enquanto aparece, não oferece Gerenciador de Tarefas, Sair, Trocar usuário, Bloquear, Alterar senha nem o botão de desligar.</p>
-            <p class="eases"><strong>Simplifica:</strong> a atenção da turma volta para você num clique, na hora de explicar.</p>
-          </article>
-        </div>
-      </div>
+<section class="band mint" id="privacidade" aria-labelledby="privacidade-titulo"><div class="wrap">
+<div class="head"><h2 id="privacidade-titulo">Tudo fica dentro da escola</h2></div>
+<div class="two"><div class="rules"><h3>Privacidade</h3><ul>
+<li><strong>Os dados da aula não saem da escola.</strong> O Midview não envia nada ao desenvolvedor. Só o seu computador acessa a internet, para buscar as atualizações do Midview no GitHub.</li>
+<li><strong>Comunicação protegida.</strong> Telas, comandos e arquivos passam criptografados, e cada máquina só aceita os professores pareados com ela.</li>
+<li><strong>Avise a turma.</strong> No computador, a tela do aluno pode ser vista sem aviso na máquina dele; só o controle mostra um aviso. No celular e no tablet, uma notificação avisa que o professor pode ver a tela. O Midview também avisa o professor dos arquivos que o aluno baixa, com o nome, a pasta e o site de origem. A escola deve informar alunos e responsáveis, como pede a LGPD.</li>
+<li><strong>Senha de administrador só no seu PC.</strong> Se guardada, fica apenas no computador do professor, protegida pelo Windows, e nunca é enviada às máquinas dos alunos.</li>
+</ul></div><div class="rules"><h3>Requisitos</h3><ul>
+<li><strong>Windows 10 ou 11 de 64 bits</strong> no seu computador e nas máquinas.</li>
+<li><strong>Mesma rede local</strong> para o professor e o laboratório.</li>
+<li><strong>Administrador do Windows</strong> só na hora de instalar.</li>
+<li><strong>Internet só no seu computador,</strong> para receber as atualizações do Midview.</li>
+<li><strong>Celulares e tablets com Android 10 ou mais novo,</strong> preparados pelo cabo USB no seu computador.</li>
+<li><strong>Para Ligar pela rede,</strong> o Wake-on-LAN ativo na BIOS e na placa de rede das máquinas.</li>
+</ul></div></div>
+</div></section>
 
-      <div class="group g-turma" id="turma">
-        <div class="group-head reveal reveal-delay-1">
-          <div class="group-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1" /><circle cx="10" cy="8" r="3.5" /><path d="M21 20v-1a4 4 0 0 0-3-3.9M16 4.3a3.5 3.5 0 0 1 0 6.9" /></svg></div>
-          <h3>Turma</h3>
-          <p>Fale com a turma e troque arquivos.</p>
-        </div>
-        <div class="features">
-          <article class="feature reveal reveal-delay-1">
-            <h4>Mensagem</h4>
-            <p class="does">Mostra um recado na tela de todos os alunos. Endereços de site viram links: no computador abrem no navegador, no celular e no tablet abrem no Chrome.</p>
-            <p class="eases"><strong>Simplifica:</strong> avisos como "faltam 5 minutos" chegam a todos, sem levantar a voz.</p>
-          </article>
-          <article class="feature reveal reveal-delay-2">
-            <h4>Bate-papo</h4>
-            <p class="does">Conversa com a turma; a resposta de cada aluno chega só para você. Os links abrem com um clique, e quando você encerra, a janela do aluno fecha sozinha em 30 segundos.</p>
-            <p class="eases"><strong>Simplifica:</strong> o aluno tímido pergunta sem expor a dúvida para a sala.</p>
-          </article>
-          <article class="feature reveal reveal-delay-3">
-            <h4>Enviar arquivo</h4>
-            <p class="does">Coloca o arquivo na pasta "Arquivos do professor", na Área de Trabalho de cada aluno.</p>
-            <p class="eases"><strong>Simplifica:</strong> sem pendrive e sem e-mail: todos recebem o mesmo material ao mesmo tempo.</p>
-          </article>
-          <article class="feature reveal reveal-delay-4">
-            <h4>Recolher arquivos</h4>
-            <p class="does">Copia o que cada aluno pôs na pasta "Entregar ao professor" para a sua pasta Documentos\Midview\Recolhidos.</p>
-            <p class="eases"><strong>Simplifica:</strong> os trabalhos da aula chegam todos num lugar só, prontos para corrigir.</p>
-          </article>
-          <article class="feature reveal reveal-delay-5">
-            <h4>Aviso de downloads</h4>
-            <p class="does">Quando um aluno baixa um arquivo, aparece um aviso no canto da sua tela com a máquina, o nome do arquivo, a pasta e o site de origem (ou "site desconhecido", quando o navegador não registrou). A máquina ganha um selo na grade, e a lista "Downloads da aula" mostra tudo o que foi baixado. Em Máquinas da sala, Avançado, você escolhe avisar de todos os arquivos, só de programas e compactados, ou de nenhum. Vale para os computadores com Windows, não para celulares e tablets.</p>
-            <p class="eases"><strong>Simplifica:</strong> você vê na hora quem baixou o quê e de onde, sem ficar olhando a pasta de cada aluno.</p>
-          </article>
-          <article class="feature reveal reveal-delay-6">
-            <h4>Pasta da turma</h4>
-            <p class="does">Cria, na Área de Trabalho de cada aluno, a pasta da turma da aula. O que um aluno baixa ou salva nela aparece em todos os computadores. Durante a aula, os downloads de qualquer programa caem nela, e o Word, o Excel, o PowerPoint, o Bloco de Notas e o Paint já abrem o "Salvar como" ali. Ao encerrar a aula, escolha manter os arquivos, apagar só os de hoje ou apagar tudo.</p>
-            <p class="eases"><strong>Simplifica:</strong> o aluno não precisa sentar sempre na mesma máquina para achar o trabalho da aula passada.</p>
-          </article>
-          <figure class="shot tall reveal reveal-delay-1"><img src="img/pasta-turma.webp" alt="Janela Pasta da turma, com a lista de turmas e o botão Começar a aula" width="730" height="826" loading="lazy"><figcaption>Pasta da turma: escolha a turma e comece a aula</figcaption></figure>
-        </div>
-      </div>
-
-      <div class="group g-programas" id="programas">
-        <div class="group-head reveal reveal-delay-1">
-          <div class="group-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></svg></div>
-          <h3>Programas e sites</h3>
-          <p>Abra, instale e tire da frente programas e sites.</p>
-        </div>
-        <div class="features">
-          <article class="feature reveal reveal-delay-1">
-            <h4>Abrir site e Abrir programa</h4>
-            <p class="does">Abre o mesmo site ou programa em todas as máquinas, e até 10 sites de uma vez. Os que você mais usa ficam salvos no menu.</p>
-            <p class="eases"><strong>Simplifica:</strong> ninguém erra o endereço e a atividade começa junto para todos.</p>
-          </article>
-          <article class="feature reveal reveal-delay-2">
-            <h4>Instalar programa</h4>
-            <p class="does">Instala um programa na turma toda, como administrador, sem a tela do UAC e sem digitar senha em cada máquina.</p>
-            <p class="eases"><strong>Simplifica:</strong> um programa novo chega a todo o laboratório de uma vez, sem ir de máquina em máquina.</p>
-          </article>
-          <article class="feature reveal reveal-delay-3">
-            <h4>Desinstalar programa</h4>
-            <p class="does">Lista os programas instalados a partir de uma máquina e desinstala os que você escolher na turma.</p>
-            <p class="eases"><strong>Simplifica:</strong> tira do laboratório o que não é mais usado, em todas as máquinas juntas.</p>
-          </article>
-          <article class="feature reveal reveal-delay-4">
-            <h4>Fechar programas</h4>
-            <p class="does">Fecha os programas abertos, com aviso e prazo de 30 segundos ou 1 minuto para o aluno salvar, ou na hora.</p>
-            <p class="eases"><strong>Simplifica:</strong> o fim da aula fica organizado e as máquinas ficam prontas para a próxima turma.</p>
-          </article>
-          <article class="feature reveal reveal-delay-5">
-            <h4>Bloquear programas</h4>
-            <p class="does">Proíbe os programas de uma lista, ou deixa abrir só os que você permitir.</p>
-            <p class="eases"><strong>Simplifica:</strong> jogos e programas fora da aula ficam fechados sem você vigiar tela por tela.</p>
-          </article>
-          <article class="feature reveal reveal-delay-6">
-            <h4>Bloquear sites</h4>
-            <p class="does">Bloqueia a internet inteira ou só os sites que você escolher. O bloqueio continua mesmo se a máquina reiniciar.</p>
-            <p class="eases"><strong>Simplifica:</strong> a turma fica na atividade, inclusive em dia de prova.</p>
-          </article>
-          <figure class="shot  reveal reveal-delay-1"><img src="img/bloquear-programas.webp" alt="Janela Bloquear programas, com os modos bloquear só os escolhidos ou permitir só os escolhidos" width="930" height="826" loading="lazy"><figcaption>Bloquear programas: bloquear os escolhidos ou permitir só eles</figcaption></figure>
-        </div>
-      </div>
-
-      <div class="group g-configurar" id="configurar">
-        <div class="group-head reveal reveal-delay-1">
-          <div class="group-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" /></svg></div>
-          <h3>Configurar</h3>
-          <p>Prepare as máquinas uma vez, para todas.</p>
-        </div>
-        <div class="features">
-          <article class="feature reveal reveal-delay-1">
-            <h4>Painel do laboratório</h4>
-            <p class="does">Aplica ajustes do Chrome e do Windows em todas as máquinas: bloqueador de anúncios, limpeza ao fechar, Modo visitante ou Modo anônimo (sem histórico, login nem senha salva), travar a barra de tarefas, a Área de Trabalho e os downloads, e outros. Tudo continua ligado depois de reiniciar e de atualizar o Midview. "RESET geral" desfaz tudo, e desinstalar o Midview do aluno também.</p>
-            <p class="eases"><strong>Simplifica:</strong> todas as máquinas ficam configuradas iguais, sem você ir em cada uma.</p>
-          </article>
-          <article class="feature reveal reveal-delay-2">
-            <h4>Máquinas da sala</h4>
-            <p class="does">Procura as máquinas na rede e pareia cada uma com você (conferindo em até 5 minutos o código na tela do aluno), dá acesso a um colega ou entra na sala dele, atualiza o Midview do seu computador e o das máquinas, e guarda as senhas de administrador: a dos computadores, para o "Preencher a senha de administrador" do controle, e a dos celulares e tablets, que vai sozinha para cada aparelho. As duas ficam só neste computador, protegidas pelo Windows, e "Mostrar a senha" ajuda quem esqueceu.</p>
-            <p class="eases"><strong>Simplifica:</strong> quando sai uma versão nova, o Midview avisa ao abrir e se atualiza sozinho. Nas máquinas, a atualização vai pela rede, sem pendrive: uma testa a versão nova primeiro e, se algo falhar, volta sozinha à anterior.</p>
-          </article>
-          <figure class="shot  reveal reveal-delay-1"><img src="img/maquinas.webp" alt="Máquinas da sala › Avançado, com os cartões Tela do aluno, Telas da sala, Salas (Laboratório 1 e Laboratório 2, com Renomear e Apagar) e Avisar de downloads" width="1005" height="1026" loading="lazy"><figcaption>Máquinas da sala › Avançado: as salas, a tela do aluno e os avisos de download</figcaption></figure>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="celulares" aria-labelledby="celulares-titulo">
-    <div class="wrap">
-      <div class="head reveal">
-        <span class="eyebrow">Android</span>
-        <h2 id="celulares-titulo">Celulares e tablets da escola na mesma tela</h2>
-        <p class="lead">Os celulares e tablets Android (10 ou mais novo) aparecem na grade com os computadores. O botão Telas mostra Todos, Computadores, Celulares ou Tablets, e a barra vale para eles também: ver e controlar a tela (com o toque do aluno travado), cadeado, mensagem, bate-papo, enviar e recolher arquivos, pasta da turma, abrir site, instalar e fechar apps, apagar a tela e bloquear apps, sites e a internet.</p>
-      </div>
-      <div class="extras">
-        <div class="extra reveal reveal-delay-1">
-          <h3>Preparado pelo cabo, em 1 minuto</h3>
-          <p>Em Máquinas da sala &gt; Configurar celular (ou Configurar tablet), o assistente prepara cada aparelho pelo cabo USB, com imagens em cada passo. "Midview otimizado" tira os apps que a turma não usa, deixa o aparelho mais leve e arruma a tela inicial; "Só o Midview" não mexe no resto. Em geral não precisa restaurar de fábrica (o tablet com a conta da Secretaria de Educação precisa), e o Chrome atualizado no primeiro aparelho vai pelo cabo para os outros, sem conta Google. Antes do primeiro, o assistente pergunta o papel de parede, o PIN e a senha de administrador da escola, que vão sozinhos para cada aparelho preparado.</p>
-        </div>
-        <div class="extra reveal reveal-delay-2">
-          <h3>Travado do jeito da escola</h3>
-          <p>O aluno não troca a data, o Wi-Fi, o modo avião, o papel de parede nem as contas, e não liga a depuração USB. Libere cada um por alguns minutos pelo Midview quando precisar. Ponha um PIN que o aluno não troca e o papel de parede que a escola escolher, de uma vez em todos os aparelhos. Só as notificações do Midview aparecem; as dos outros apps somem. Sem rede, alguém da escola digita a senha de administrador em Ajustes da escola, na notificação do Midview, e libera ali mesmo o Wi-Fi, a depuração USB ou as contas por 10 minutos.</p>
-        </div>
-        <div class="extra reveal reveal-delay-3">
-          <h3>Achar, arrumar, devolver</h3>
-          <p>"Tocar para encontrar" toca o alarme no volume máximo. "Otimizar" deixa o aparelho no padrão da escola e desinstala o jogo que alguém instalou depois. Antes de trocar o roteador, uma rede Wi-Fi nova vai para todos os aparelhos de uma vez. "Atualizar os celulares" e "Atualizar os tablets" mandam a versão nova pela rede. "Sair das contas do Chrome" apaga os logins de sites e o histórico no fim da aula. "Tirar o Midview" desfaz tudo e desinstala, ou restaura de fábrica.</p>
-        </div>
-      </div>
-      <div class="wallpaper-note reveal">
-        <h3>Papel de parede: a escola escolhe</h3>
-        <p>Em Configurar celular (ou Configurar tablet) &gt; Papel de parede, escolha qualquer imagem do seu computador, como as regras da escola ou o logo dela. Estas duas são as que usamos no nosso laboratório; se quiser, baixe e use como estão ou como modelo.</p>
-      </div>
-      <div class="wallpapers reveal">
-        <figure class="shot"><a href="img/regras-do-celular.jpg" download><img src="img/regras-do-celular.jpg" alt="Papel de parede com as regras do celular da escola" width="1080" height="2400" loading="lazy"></a><figcaption><a href="img/regras-do-celular.jpg" download>Exemplo para celular: baixar</a></figcaption></figure>
-        <figure class="shot"><a href="img/regras-do-tablet.jpg" download><img src="img/regras-do-tablet.jpg" alt="Papel de parede com as regras do tablet da escola" width="1080" height="1728" loading="lazy"></a><figcaption><a href="img/regras-do-tablet.jpg" download>Exemplo para tablet: baixar</a></figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" aria-labelledby="mais">
-    <div class="wrap">
-      <div class="head reveal">
-        <span class="eyebrow">E mais</span>
-        <h2 id="mais">Os detalhes que fazem diferença na aula</h2>
-      </div>
-      <div class="extras">
-        <div class="extra reveal reveal-delay-1">
-          <h3>Botão direito em uma máquina</h3>
-          <p>As ações da barra valem também para um aluno só, na mesma ordem e nos mesmos grupos. Ali ficam ainda Conversar, para falar só com aquele aluno, Desinstalar programa, Configurar tablet (ou celular) só para aquele aparelho, Esconder da sala, para o notebook que um professor levou emprestado, Editar a máquina e Remover da lista da sala.</p>
-        </div>
-        <div class="extra reveal reveal-delay-2">
-          <h3>A grade do seu jeito</h3>
-          <p>"Visualizar todos" encaixa todas as telas sem rolar, "Telas" mostra todas, só os computadores, só os celulares ou só os tablets, "Só online" esconde as máquinas desligadas (e, se quiser, deixa o lugar delas vazio) e o controle deslizante (ou Ctrl + roda do mouse) muda o tamanho das telas. Com "Organizar sala", arraste as telas até ficarem como as máquinas estão na sala; "Alinhar" acerta tudo. Tem mais de um laboratório? Em "Telas" &gt; "+ Nova sala", crie uma sala para cada um e, com o botão direito, mova as máquinas para ela: escolhendo a sala em "Telas", a grade e os botões valem só para ela.</p>
-        </div>
-        <div class="extra reveal reveal-delay-3">
-          <h3>Mais de um professor</h3>
-          <p>"Dar acesso a um colega..." gera um código que vale por 10 minutos. O colega digita o código em "Entrar na sala de um colega..." e passa a ver as mesmas máquinas. Ou use "Permitir novo professor": por 10 minutos, as máquinas aceitam o pareamento de outro professor. Com dois computadores de professor, a pasta da turma funciona nos dois.</p>
-        </div>
-      </div>
-      <figure class="shot telas-salas reveal"><img src="img/telas-salas.webp" alt="Menu Telas com Todos, Laboratório 1 (28), Laboratório 2 (11), Computadores, Celulares, Tablets e + Nova sala" width="236" height="337" loading="lazy"><figcaption>Telas com duas salas: escolha a sala e os botões valem só para ela</figcaption></figure>
-    </div>
-  </section>
-
-  <section class="block" id="comecar" aria-labelledby="comecar-titulo">
-    <div class="wrap">
-      <div class="head reveal">
-        <span class="eyebrow">Como começar</span>
-        <h2 id="comecar-titulo">Em quatro passos, o laboratório está na sua tela</h2>
-      </div>
-      <ol class="steps">
-        <li class="reveal reveal-delay-1">
-          <h3>Baixe o instalador</h3>
-          <p>O mesmo <code>MidviewSetup.exe</code> serve para o seu computador e para as máquinas. Não precisa instalar mais nada.</p>
-        </li>
-        <li class="reveal reveal-delay-2">
-          <h3>Instale no seu computador</h3>
-          <p>Escolha <strong>Professor</strong>. O atalho "Midview - Sala de aula" aparece na Área de Trabalho. Se aparecer a tela "O Windows protegeu o computador", clique em <strong>Mais informações</strong> e em <strong>Executar assim mesmo</strong>.</p>
-        </li>
-        <li class="reveal reveal-delay-3">
-          <h3>Instale nas máquinas</h3>
-          <p>Em cada máquina do laboratório, escolha <strong>Aluno</strong>.</p>
-        </li>
-        <li class="reveal reveal-delay-4">
-          <h3>Traga as máquinas</h3>
-          <p>No Midview, clique em <strong>Máquinas da sala</strong> &gt; <strong>Procurar e parear</strong> &gt; <strong>Procurar na rede</strong> e pareie, conferindo o código de 6 dígitos que aparece na tela do aluno (você tem 5 minutos para isso).</p>
-        </li>
-      </ol>
-      <p class="note reveal reveal-delay-5">Pareie as máquinas logo depois de instalar: até o primeiro pareamento, qualquer professor da rede pode pareá-las. Quem cuida da informática pode instalar várias máquinas de uma vez com <code>MidviewSetup.exe /VERYSILENT /SUPPRESSMSGBOXES /TIPO=aluno</code>.</p>
-    </div>
-  </section>
-
-  <!-- O site.js põe aqui as notas das últimas versões, lidas do GitHub; sem resposta, fica só o link. -->
-  <section class="block" id="novidades" aria-labelledby="novidades-titulo">
-    <div class="wrap">
-      <div class="head reveal">
-        <span class="eyebrow">Novidades</span>
-        <h2 id="novidades-titulo">O que cada versão trouxe</h2>
-        <p>As últimas versões do Midview. O programa do professor avisa quando sai uma nova e se atualiza sozinho, e mostra este histórico em <strong>Sobre</strong>, no alto da janela.</p>
-      </div>
-      <div class="releases" id="novidades-lista"></div>
-      <p class="note reveal"><a href="https://github.com/ArnoNeto1/midview/releases">Ver o histórico completo das versões</a></p>
-    </div>
-  </section>
-
-  <section class="block" id="privacidade" aria-labelledby="privacidade-titulo">
-    <div class="wrap">
-      <div class="head reveal">
-        <span class="eyebrow">Privacidade e requisitos</span>
-        <h2 id="privacidade-titulo">Tudo fica dentro da escola</h2>
-      </div>
-      <div class="two">
-        <div class="panel reveal reveal-delay-1">
-          <h3>Privacidade</h3>
-          <ul>
-            <li><strong>Os dados da aula não saem da escola.</strong> O Midview não envia nada ao desenvolvedor. Só o seu computador acessa a internet, para buscar as atualizações do Midview no GitHub.</li>
-            <li><strong>Comunicação protegida.</strong> Telas, comandos e arquivos passam criptografados, e cada máquina só aceita os professores pareados com ela.</li>
-            <li><strong>Avise a turma.</strong> No computador, a tela do aluno pode ser vista sem aviso na máquina dele; só o controle mostra um aviso. No celular e no tablet, uma notificação avisa que o professor pode ver a tela. O Midview também avisa o professor dos arquivos que o aluno baixa, com o nome, a pasta e o site de origem. A escola deve informar alunos e responsáveis, como pede a LGPD.</li>
-            <li><strong>Senha de administrador só no seu PC.</strong> Se guardada, fica apenas no computador do professor, protegida pelo Windows, e nunca é enviada às máquinas dos alunos.</li>
-          </ul>
-        </div>
-        <div class="panel reveal reveal-delay-2">
-          <h3>Requisitos</h3>
-          <ul>
-            <li><strong>Windows 10 ou 11 de 64 bits</strong> no seu computador e nas máquinas.</li>
-            <li><strong>Mesma rede local</strong> para o professor e o laboratório.</li>
-            <li><strong>Administrador do Windows</strong> só na hora de instalar.</li>
-            <li><strong>Internet só no seu computador,</strong> para receber as atualizações do Midview.</li>
-            <li><strong>Celulares e tablets com Android 10 ou mais novo,</strong> preparados pelo cabo USB no seu computador.</li>
-            <li><strong>Para Ligar pela rede,</strong> o Wake-on-LAN ativo na BIOS e na placa de rede das máquinas.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="cta" aria-labelledby="cta-titulo">
-    <div class="wrap reveal">
-      <span class="eyebrow">Gratuito para escolas</span>
-      <h2 id="cta-titulo">Transforme a sua sala de aula</h2>
-      <p>Baixe o instalador, instale no seu computador e nas máquinas, e comece a próxima aula com o laboratório inteiro na sua tela.</p>
-      <a class="btn btn-primary" href="https://github.com/ArnoNeto1/midview/releases/latest/download/MidviewSetup.exe">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
-        Baixar o instalador
-      </a>
-      <p class="cta-version" id="versao-cta" hidden></p>
-    </div>
-  </section>
+<section class="band teal end" aria-labelledby="cta-t"><div class="wrap">
+<h2 id="cta-t">Transforme a sua sala de aula</h2>
+<p>Baixe o instalador, instale no seu computador e nas máquinas, e comece a próxima aula com o laboratório inteiro na sua tela.</p>
+<a class="btn dark" href="https://github.com/ArnoNeto1/midview/releases/latest/download/MidviewSetup.exe"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Baixar o instalador</a>
+<p class="ver" id="versao-cta" hidden></p>
+</div>
+<div class="keys low" aria-hidden="true"><span class="key k0" data-key="m"><b>M</b></span><span class="key k1" data-key="i"><b>I</b></span><span class="key k2" data-key="d"><b>D</b></span><span class="key k3" data-key="v"><b>V</b></span><span class="key k4" data-key="i"><b>I</b></span><span class="key k5" data-key="e"><b>E</b></span><span class="key k6" data-key="w"><b>W</b></span></div>
+</section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>© 2026 Midview. Todos os direitos reservados.</span>
-    <span>Software proprietário, de uso gratuito para escolas, nos termos da Licença de Uso do Midview.</span>
-  </div>
-</footer>
-<nav class="rail" aria-label="Ir para a parte">
-  <a href="#parte-1" aria-label="Início" title="Início"></a>
-  <a href="#parte-2" aria-label="Funções" title="Funções"></a>
-  <a href="#parte-3" aria-label="Celulares e tablets" title="Celulares e tablets"></a>
-  <a href="#parte-4" aria-label="Baixar" title="Baixar"></a>
-  <a href="#video" aria-label="Vídeo" title="Vídeo"></a>
-  <a href="#funcoes" aria-label="Todas as funções" title="Todas as funções"></a>
-  <a href="#comecar" aria-label="Como começar" title="Como começar"></a>
-  <a href="#novidades" aria-label="Novidades" title="Novidades"></a>
-  <a href="#privacidade" aria-label="Privacidade" title="Privacidade"></a>
-  <a class="rail-next" href="#parte-2" aria-label="Próxima parte" title="Próxima parte"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></a>
-</nav>
-<a class="float-btn" href="#video" aria-label="Ver o vídeo do Midview" title="Ver o vídeo do Midview"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg><i aria-hidden="true"></i></a>
+<footer><div class="wrap"><p>© 2026 Midview. Todos os direitos reservados.<br>Software proprietário, de uso gratuito para escolas, nos termos da Licença de Uso do Midview.</p>
+<p class="links"><a href="https://github.com/ArnoNeto1/midview/releases">Todas as versões</a><a href="https://github.com/ArnoNeto1/midview/blob/master/LICENSE">Licença de Uso</a><a href="#inicio">Voltar ao topo</a></p></div></footer>
 <script src="site.js"></script>
 </body>
 </html>
